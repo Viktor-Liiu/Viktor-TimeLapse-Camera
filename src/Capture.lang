@@ -1,0 +1,9 @@
+sc.migrated|Your 1.1 threshold was mapped to a sensitivity preset. Check the preview before saving. Periodic saves are off until you choose an interval.|已将 1.1 的阈值换算为灵敏度档位，建议保存前先预览。定时保底默认沿用关闭状态。|已將 1.1 的門檻換算為靈敏度等級，建議儲存前先預覽。定期保留照片預設維持關閉。|Порог версии 1.1 заменён уровнем чувствительности. Проверьте его в окне просмотра. Периодическое сохранение отключено до выбора интервала.|1.1 のしきい値を感度の段階に変換しました。保存前にプレビューでご確認ください。定期保存は間隔を選択するまでオフです。
+sc.periodic|Periodic photo saved|已保存保底照片|已定期保留相片|Снимок сохранён по интервалу|定期保存しました
+sc.stats|Smart Capture savings|智能拍摄节省统计|智慧拍攝節省統計|Экономия при умной съёмке|スマート撮影の節約量
+sc.skip|Skipped / checked|已跳过 / 已检测|已略過 / 已檢查|Пропущено / проверено|スキップ数 / 判定数
+sc.space|JPEG storage saved|节省的 JPEG 空间|節省的 JPEG 空間|Сэкономлено на JPEG|節約した JPEG 容量
+sc.force|Periodic saves|保底保存张数|定期保留張數|Сохранено по интервалу|定期保存数
+sc.about|Totals for this camera across sessions. Savings use the actual encoded sizes of skipped JPEGs. Manual shots and preview tests are excluded.|按此摄像头累计，根据跳过的 JPEG 实际编码大小统计。不含手动拍照和预览测试。|依此攝影機累計，按略過的 JPEG 實際編碼大小計算。不含手動拍照及預覽測試。|Итоги по этой камере за все сеансы. Экономия рассчитана по размеру пропущенных JPEG. Ручные и пробные снимки не учитываются.|このカメラの累計です。スキップした JPEG の実際のデータ量から算出し、手動撮影とプレビューテストは除外します。
+sc.name|Smart Capture|智能拍摄|智慧拍攝|Умная съёмка|スマート撮影
+sc.change|Change {0:0.0}%  ·  {1}/{2} zones|变化 {0:0.0}%  ·  {1}/{2} 个分区|變化 {0:0.0}%  ·  {1}/{2} 個區塊|Изменение {0:0.0}%  ·  зон {1}/{2}|変化 {0:0.0}%  ·  {1}/{2} 区画

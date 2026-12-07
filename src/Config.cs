@@ -54,30 +54,41 @@ public partial class Shell {
         var q=Input(c.Quality.ToString());
         var rot=Combo(new[]{"0°","90°","180°","270°"},c.Rotate/90);
         var mirror=Check("mirror",c.FlipX);var flip=Check("flip",c.FlipY);
-        var sensitivity=Input(c.Threshold.ToString("0.##"));var begin=Input(Hm(c.Start));var end=Input(Hm(c.End));
+        var smart=new SmartPanel(c,()=>engine.Jobs.GetValueOrDefault(c.Key));
+        var begin=Input(Hm(c.Start));var end=Input(Hm(c.End));
         var week=new WrapPanel();var days=new CheckBox[7];
         for(int j=1;j<=7;j++){int n=j%7;var box=new CheckBox{Content=CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)n),IsChecked=(c.Week&(1<<n))!=0,Margin=new Thickness(0,0,16,0)};days[n]=box;week.Children.Add(box);}
         var save=Btn(T("apply"),async ()=>{
             if(working)return;
             var mask=Enumerable.Range(0,7).Sum(n=>days[n].IsChecked==true?1<<n:0);
             if(!int.TryParse(seconds.Text,out int sec)||sec<2||sec>86400||!int.TryParse(q.Text,out int quality)||quality<1||quality>100||
-                !double.TryParse(sensitivity.Text,NumberStyles.Float,CultureInfo.CurrentCulture,out double threshold)||!double.IsFinite(threshold)||threshold<0||threshold>100||mask==0||
+                mask==0||
                 !ParseTime(begin.Text,out int start)||!ParseTime(end.Text,out int stop)){Warn("invalid");return;}
+            if(!smart.TryRead(out var options))return;
             var res=sizes.SelectedIndex>0?sizes.SelectedItem?.ToString()??"":"";
+            CapturePolicy.UpdateGeometry(options,c,rot.SelectedIndex*90,mirror.IsChecked==true,flip.IsChecked==true,res);
             working=true;IsEnabled=false;
             try{
                 await engine.Stop();
                 if(res!=c.Resolution||quality!=c.Quality){c.Samples=new();c.Actual="";}
                 c.Quality=quality;c.Resolution=res;c.Mode=mode.SelectedIndex;c.Seconds=sec;c.Week=mask;c.Start=start;c.End=stop;
-                c.Enabled=enabled.IsChecked==true;c.Rotate=rot.SelectedIndex*90;c.FlipX=mirror.IsChecked==true;c.FlipY=flip.IsChecked==true;c.Threshold=threshold;
+                c.Enabled=enabled.IsChecked==true;c.Rotate=rot.SelectedIndex*90;c.FlipX=mirror.IsChecked==true;c.FlipY=flip.IsChecked==true;
+                c.Smart=options;c.ReviewSensitivity=false;
                 if(!Hub.Cameras.Any(v=>v.Enabled))Hub.S.Running=false;
                 Hub.Save();Hub.Log(c.Name+" • "+T("applied"));Navigate(1);Feedback();
             }finally{IsEnabled=true;working=false;if(!exiting)engine.Start();}
         },true);
-        return Scroll(Stack(15,Header("cameras",Row((Btn(T("refresh"),async ()=>await ResetJobs()),0),(save,0))),
-          Card(Stack(14,Row((choose,1),(enabled,0)),Row((Field("resolution",Row((sizes,1),(scan,0))),1.17),(Field("mode",mode),1)),Text(T("meeting"),13,false,"Muted"),error)),
-          Card(Stack(13,Text(T("schedule"),18,true),Row((Field("every",interval),1.3),(Field("customTime",seconds),1),(Field("from",begin),1),(Field("until",end),1)),week,Text(T("overnight"),13,false,"Muted"))),
-          Card(Stack(12,Text(T("image"),18,true),Row((Field("quality",q),1),(Field("rotate",rot),1),(Field("difference",sensitivity),1.25)),Row((mirror,1),(flip,1)),Text(T("detection"),13,false,"Muted")))));
+        var root=new DockPanel();
+        var title=Header("cameras",Row((Btn(T("refresh"),async ()=>await ResetJobs()),0),(save,0)));
+        title.Margin=new Thickness(0,0,6,15);DockPanel.SetDock(title,Dock.Top);root.Children.Add(title);
+        var controls=Stack(15,Card(Stack(14,Row((choose,1),(enabled,0)),Row((Field("resolution",Row((sizes,1),(scan,0))),1.17),(Field("mode",mode),1)),Text(T("meeting"),13,false,"Muted"),error)),
+          Card(Stack(13,Text(T("schedule"),18,true),Row((Field("every",interval),1.3),(Field("customTime",seconds),1),(Field("from",begin),1),(Field("until",end),1)),week,Text(T("overnight"),13,false,"Muted"))));
+        if(c.ReviewSensitivity)controls.Children.Add(new Border{Margin=new Thickness(0,14,0,0),Padding=new Thickness(14,10,14,10),Background=BrushOf("Soft"),CornerRadius=new CornerRadius(8),Child=Text(T("sc.migrated"),13,false,"Accent")});
+        smart.Margin=new Thickness(0,15,0,0);
+        controls.Children.Add(smart);
+        var image=Card(Stack(12,Text(T("image"),18,true),Row((Field("quality",q),1),(Field("rotate",rot),1)),Row((mirror,1),(flip,1))));
+        image.Margin=new Thickness(0,15,0,0);controls.Children.Add(image);
+        root.Children.Add(Scroll(controls));return root;
     }
     void Feedback(){sidebar.Text="✓  "+T("applied");tray?.ShowBalloonTip(1700,Title,T("applied"),System.Windows.Forms.ToolTipIcon.Info);}
     FrameworkElement StoragePage(){
@@ -109,7 +120,17 @@ public partial class Shell {
             table.Children.Add(new Border{Child=row,Padding=new Thickness(9,6,9,6),CornerRadius=new CornerRadius(5),Background=hi?BrushOf("Soft"):Brushes.Transparent});
         }
         var info=Text("",13,false,"Muted");
+        var skipped=Text("",16,true);var space=Text("",16,true,"Accent");var forced=Text("",16,true);
+        var figures=Stack(6,Text(T("sc.stats"),15,true),Row((Field("sc.skip",skipped),1),(Field("sc.space",space),1.15),(Field("sc.force",forced),1)),Text(T("sc.about"),12,false,"Muted"));
+        void ShowTotals(){
+            var totals=Current?.Totals??new();
+            figures.Visibility=Current?.Smart.Enabled==true||totals.Saved+totals.Skipped>0?Visibility.Visible:Visibility.Collapsed;
+            skipped.Text=$"{totals.Skipped:N0} / {totals.Skipped+totals.Saved:N0}";
+            space.Text=totals.SavedBytes+totals.SkippedBytes==0?"—":$"{Hub.Size(totals.SkippedBytes)}  ·  {totals.Savings:P1}";
+            forced.Text=totals.Forced.ToString("N0");
+        }
         void Recalc(){
+            ShowTotals();
             table.Children.Clear();
             Line(T("every"),T("photos"),T("daily"),T("monthly"),true);
             if(Current is not {} c)return;
@@ -123,6 +144,7 @@ public partial class Shell {
         var picker=Picker(Recalc);picker.Width=230;Recalc();
         int samples=Current?.Samples.LastOrDefault()??0;
         refresh=()=>{
+            ShowTotals();
             int n=Current?.Samples.LastOrDefault()??0;if(samples!=n){samples=n;Recalc();}
             var st=Hub.Stats;
             stats.Text=st!=null?$"{st.Count:N0} "+T("photos")+"   ·   "+Hub.Size(st.Bytes)+"   ·   "+Hub.Size(st.Free)+" "+T("free"):T("awaitScan");
@@ -133,7 +155,7 @@ public partial class Shell {
         };
         return Scroll(Stack(14,Header("storage",save),
           Card(Stack(9,Row((root,1),(choose,0)),stats,eta)),
-          Card(Stack(10,Row((Text(T("forecast"),18,true),1),(picker,0)),info,table,Text(T("estimateNote"),12,false,"Muted"))),
+          Card(Stack(10,Row((Text(T("forecast"),18,true),1),(picker,0)),figures,info,table,Text(T("estimateNote"),12,false,"Muted"))),
           Card(Stack(12,Text(T("retention"),18,true),Row((Field("keep",keep),1),(Field("cap",cap),1),(Field("reserve",reserve),1)),clean,Text(T("diskNote"),13,false,"Muted")))));
     }
     FrameworkElement LogPage(){

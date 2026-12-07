@@ -1,4 +1,4 @@
-ex.title|Video export|导出视频|匯出影片|Экспорт видео|動画の書き出し
+﻿ex.title|Video export|导出视频|匯出影片|Экспорт видео|動画の書き出し
 ex.open|Open video folder|打开视频目录|開啟影片資料夾|Папка с видео|動画フォルダーを開く
 ex.range|Photos to include|选择照片范围|選取相片範圍|Выбор снимков|写真の範囲
 ex.start|Start date|开始日期|開始日期|Первая дата|開始日
@@ -22,7 +22,7 @@ ex.seconds|Target length in seconds|目标时长（秒）|目標長度（秒）|
 ex.stamp|Show capture date and time|显示拍摄日期和时间|顯示拍攝日期與時間|Дата и время съёмки|撮影日時を表示
 ex.hint|Set length to 0 to use the photo interval. A fixed length samples or repeats photos evenly. Original photos stay unchanged.|时长设为 0 时按指定间隔抽取照片。指定时长后将均匀抽取或重复照片。原始照片保持不变。|長度設為 0 時依間隔選取相片。指定長度後將平均選取或重複相片。原始相片維持不變。|При длине 0 используется шаг отбора. При заданной длине снимки равномерно выбираются или повторяются. Оригиналы сохраняются.|長さが 0 の場合は指定の間隔で写真を選びます。長さを指定すると写真を均等に間引くか繰り返します。元の写真は変更しません。
 ex.auto|Automatic export|自动生成视频|自動產生影片|Автоматический экспорт|自動書き出し
-ex.autoInfo|Save the MP4 settings above for each completed period. Each camera gets its own video using all hours.|保存上方的 MP4 设置。每个周期结束后，将使用全天照片为每台摄像头单独生成视频。|儲存上方 MP4 設定。每個週期結束後，以全天相片為各攝影機分別產生影片。|Сохраните параметры MP4. В конце периода для каждой камеры создаётся видео за все часы.|上の MP4 設定を保存します。各期間の終了時に、全時間帯の写真を使ってカメラごとに動画を作成します。
+ex.autoInfo|Save Smart export and MP4 settings. At the end of each period, export all hours separately for each camera.|保存智能导出和 MP4 设置。每个周期结束后，将使用全天照片为每台摄像头单独生成视频。|儲存智慧匯出和 MP4 設定。每個週期結束後，以全天相片為各攝影機分別產生影片。|Сохраните настройки умного экспорта и MP4. В конце периода для каждой камеры создаётся видео за все часы.|スマート書き出しと MP4 の設定を保存します。各期間の終了時に、全時間帯の写真を使ってカメラごとに動画を作成します。
 ex.frequency|Schedule|生成周期|產生週期|Расписание|スケジュール
 ex.off|Off|关闭|關閉|Выкл.|オフ
 ex.day|Daily|每天|每天|Ежедневно|毎日
@@ -42,3 +42,24 @@ ex.badNumber|Choose a photo step from 1 to 1,000,000 and a length from 0 to 86,4
 ex.extension|Choose a file name ending in .mp4.|请选择以 .mp4 结尾的文件名。|請選擇以 .mp4 結尾的檔名。|Имя файла должно оканчиваться на .mp4.|ファイル名の末尾に .mp4 を付けてください。
 ex.fail|Export error|导出错误|匯出錯誤|Ошибка экспорта|書き出しエラー
 ex.saved|Saved|已保存|已儲存|Сохранено|保存しました
+ex.smart|Smart export|智能导出|智慧匯出|Умный экспорт|スマート書き出し
+ex.skip|Skip similar photos|跳过相似照片|略過相似相片|Пропускать похожие снимки|似た写真をスキップ
+ex.analyze|Analyze photos|分析照片|分析相片|Анализ снимков|写真を解析
+ex.sensitivity|Sensitivity|灵敏度|靈敏度|Чувствительность|感度
+ex.adaptive|Automatic|自动|自動|Авто|自動
+ex.s1|Very low|极低|極低|Очень низкая|非常に低い
+ex.s2|Low|低|低|Низкая|低い
+ex.s3|Medium|中|中|Средняя|中
+ex.s4|High|高|高|Высокая|高い
+ex.s5|Very high|极高|極高|Очень высокая|非常に高い
+ex.noise|Reduce noise|降低噪点干扰|降低雜訊干擾|Подавлять шум|ノイズを軽減
+ex.light|Ignore lighting shifts|忽略光照变化|忽略光線變化|Игнорировать смену освещения|明るさの変化を無視
+ex.regions|Use camera regions|使用各摄像头的检测区域|使用各攝影機的偵測區域|Учитывать зоны камер|カメラの検出範囲を使用
+ex.smartHint|Each camera keeps its first photo. Higher sensitivity retains smaller changes. Filtering runs before frame selection and never alters your originals.|每台摄像头保留首张照片。灵敏度越高，越能保留细微变化。先过滤再抽帧，原始照片保持不变。|每台攝影機保留第一張相片。靈敏度越高，越能保留細微變化。先篩選再取樣，原始相片維持不變。|Первый снимок каждой камеры сохраняется. Чем выше чувствительность, тем меньшее изменение заметит фильтр. Фильтрация предшествует отбору кадров. Оригиналы остаются без изменений.|各カメラの最初の写真を残します。感度を上げると小さな変化も残せます。フィルターはフレーム選択の前に適用され、元の写真は変更されません。
+ex.before|{0:N0} photos selected  ·  Analyze to estimate the filtered length|已选择 {0:N0} 张照片  ·  分析后可估算过滤后的视频时长|已選取 {0:N0} 張相片  ·  分析後可估算篩選後的影片長度|Выбрано снимков {0:N0}  ·  Проанализируйте их для оценки длительности|選択した写真 {0:N0} 枚  ·  解析すると選別後の動画の長さを確認できます
+ex.scanning|Comparing photos  ·  {0:N0} / {1:N0}|正在比较照片  ·  {0:N0} / {1:N0}|正在比較相片  ·  {0:N0} / {1:N0}|Сравнение снимков  ·  {0:N0} / {1:N0}|写真を比較中  ·  {0:N0} / {1:N0}
+ex.summary|{1:N0} of {0:N0} kept  ·  {2:N0} skipped ({3:P1})  ·  {4:N0} frames  ·  {5:N2} s|共 {0:N0} 张，保留 {1:N0} 张  ·  跳过 {2:N0} 张（{3:P1}）  ·  {4:N0} 帧  ·  {5:N2} 秒|共 {0:N0} 張，保留 {1:N0} 張  ·  略過 {2:N0} 張（{3:P1}）  ·  {4:N0} 影格  ·  {5:N2} 秒|Оставлено {1:N0} из {0:N0}  ·  Пропущено {2:N0} ({3:P1})  ·  Кадров {4:N0}  ·  {5:N2} с|全 {0:N0} 枚のうち {1:N0} 枚を採用  ·  {2:N0} 枚を除外（{3:P1}）  ·  {4:N0} フレーム  ·  {5:N2} 秒
+ex.inspected|Analysis complete. Export checks the current archive again.|分析完成。导出时将重新检查当前照片。|分析完成。匯出時會重新檢查目前的相片。|Анализ завершён. При экспорте архив проверяется повторно.|解析が完了しました。書き出し時に最新の写真を再確認します。
+ex.stopAnalysis|Cancel analysis|取消分析|取消分析|Отменить анализ|解析を中止
+ex.stopped|Analysis canceled.|已取消分析。|已取消分析。|Анализ отменён.|解析を中止しました。
+ex.noArea|The selected camera regions leave no area to compare. Adjust them or turn off camera regions for this export.|所选摄像头的检测区域未留下可比较的画面。请调整检测区域，或在本次导出中关闭区域选项。|所選攝影機的偵測區域沒有可比較的範圍。請調整偵測區域，或在本次匯出中關閉區域選項。|Зоны камеры не оставляют области для сравнения. Измените зоны или отключите их для этого экспорта.|カメラの設定により比較できる範囲がありません。検出範囲を調整するか、今回の書き出しでは検出範囲の使用をオフにしてください。

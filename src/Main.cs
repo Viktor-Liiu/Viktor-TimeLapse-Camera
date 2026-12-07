@@ -83,8 +83,11 @@ public partial class Shell : Window {
         CreateTray();Build();
         if(Hub.S.Configured&&Hub.S.Startup&&!hidden)try{Hub.SetStartup();}catch(Exception e){Hub.Log(e.Message);}
         if(!hidden)Show();
-        await FindDevices();engine.Start();
-        if(page==0)Navigate(0);
+        bool wasEmpty=Current==null;
+        await FindDevices();
+        if(exiting)return;
+        engine.Start();
+        if(page==0 || (page==1 && wasEmpty))Navigate(page);
         SystemEvents.PowerModeChanged+=Power;
         clock.Start();Tick();StartUpdates();
     }
@@ -251,10 +254,14 @@ public partial class Shell : Window {
             if(ActualHeight>0)screen.Height=Math.Clamp(ActualHeight-462,200,610);
             live.IsEnabled=now.IsEnabled=w!=null;
             img.Source=w?.Last;placeholder.Visibility=img.Source==null?Visibility.Visible:Visibility.Collapsed;
-            overlay.Text=w?.Live==true&&w.Streaming?"●  "+T("preview"):w?.LastAt>default(DateTime)?w.LastAt.ToString("yyyy-MM-dd   HH:mm:ss"):T("monitor");
+            overlay.Text=w?.Live==true&&w.Streaming?"●  "+T("preview"):w?.ObservedAt>default(DateTime)?w.ObservedAt.ToString("yyyy-MM-dd   HH:mm:ss"):T("monitor");
             state.Text=c==null?T("none"):T(w?.State??"off");
             start.Content=T(s.Running?"pause":"start");live.Content=T(w?.Live==true?"stopLive":"live");
             detail.Text=!string.IsNullOrEmpty(w?.Error)?w.Error:!s.Configured?T(s.Startup?"first":"firstNo"):c==null?"":Interval(c.Seconds)+"    ·    "+T(new[]{"modeAuto","modeOn","modeTemp"}[c.Mode])+"    ·    JPEG "+c.Quality+"%";
+            if(c?.Smart.Enabled==true && s.Configured && string.IsNullOrEmpty(w?.Error)){
+                detail.Text+="    ·    "+T("sc.name");
+                if(w?.LastComparison is {} result)detail.Text+="    ·    "+string.Format(T("sc.change"),result.Score,result.Tiles.Length,result.ActiveTiles);
+            }
             detail.Foreground=BrushOf(!string.IsNullOrEmpty(w?.Error)?"Warn":"Muted");
             next.Text=w!=null&&w.Next>DateTime.Now?(w.Next-DateTime.Now).ToString(@"hh\:mm\:ss"): "—";
             resolution.Text=c!=null&&SizeFor(c)!=""?SizeFor(c):T("max");

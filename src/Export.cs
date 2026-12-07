@@ -25,6 +25,11 @@ public sealed class ExportSettings
     public int Step { get; set; } = 1;
     public int Seconds { get; set; }
     public bool Timestamp { get; set; }
+    public bool SmartExport { get; set; }
+    public int SmartSensitivity { get; set; }
+    public bool ReduceNoise { get; set; } = true;
+    public bool IgnoreLighting { get; set; } = true;
+    public bool UseCameraRegions { get; set; }
     public int Frequency { get; set; }
     public DateTime NextPeriod { get; set; }
     public string ScheduleRoot { get; set; } = "";
@@ -32,6 +37,69 @@ public sealed class ExportSettings
 
 internal static class Movie
 {
+    // Filter before frame stepping or retiming. Input order is the archive's
+    // chronological order, even when several cameras alternate in one movie.
+    public static List<Shot> Filter(List<Shot> photos, ExportSettings settings,
+        IReadOnlyList<CameraConfig> cameras, IProgress<int>? progress, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!settings.SmartExport || photos.Count == 0) return photos;
+        var detectors = new Dictionary<string,SmartDetector>(StringComparer.Ordinal);
+        var kept = new List<Shot>();
+        var timer = Stopwatch.StartNew();
+        for (int i = 0; i < photos.Count; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            var shot = photos[i];
+            bool first = !detectors.TryGetValue(shot.CameraKey, out var detector);
+            if (first)
+            {
+                // Reuse only the region geometry. Capture thresholds, calibration
+                // and forced saves are independent of video selection.
+                var options = new SmartOptions {
+                    Enabled = true, Sensitivity = Math.Clamp(settings.SmartSensitivity, 0, 5),
+                    Denoise = settings.ReduceNoise, IgnoreLighting = settings.IgnoreLighting,
+                    Local = true, ForceMinutes = 0
+                };
+                if (settings.UseCameraRegions &&
+                    cameras.FirstOrDefault(c => c.Key == shot.CameraKey)?.Smart?.Regions is { Count: > 0 } areas)
+                {
+                    options.Regions = areas.ToList();
+                    if (!SmartDetector.HasArea(options.Regions))
+                        throw new InvalidOperationException(T("ex.noArea"));
+                }
+                detector = new SmartDetector(options);
+                detectors.Add(shot.CameraKey,detector);
+            }
+            using (var file = File.OpenRead(shot.Path))
+            {
+                var sample = new BitmapImage();
+                sample.BeginInit();
+                sample.CacheOption = BitmapCacheOption.OnLoad;
+                sample.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+                sample.DecodePixelWidth = 384;
+                sample.StreamSource = file;
+                sample.EndInit();
+                sample.Freeze();
+                token.ThrowIfCancellationRequested();
+                var result = detector!.Compare(sample);
+                if (result.ActiveTiles == 0) throw new InvalidOperationException(T("ex.noArea"));
+                if (first || result.Changed)
+                {
+                    kept.Add(shot);
+                    detector.Accept();
+                }
+            }
+            if (i == 0 || i == photos.Count-1 || timer.ElapsedMilliseconds >= 140)
+            {
+                progress?.Report(i+1);
+                timer.Restart();
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        return kept;
+    }
+
     public static int Count(ExportSettings s, int available)
         => available == 0 ? 0 : s.Seconds == 0 ? (available - 1) / s.Step + 1 : checked(s.Seconds * s.Rate);
 
@@ -186,14 +254,17 @@ public sealed class ExportPage : Grid
     readonly ComboBox source = new(), size = new(), fps = new(), codec = new(), quality = new(), frequency = new();
     readonly DatePicker dayA = new() { SelectedDate = DateTime.Today }, dayB = new() { SelectedDate = DateTime.Today };
     readonly TextBox timeA = new() { Text = "00:00:00" }, timeB = new() { Text = "23:59:59" }, step = new(), duration = new();
-    readonly CheckBox stamp = new(), daily = new();
+    readonly CheckBox stamp = new(), daily = new(), smart = new(), denoise = new(), lighting = new(), regions = new();
+    readonly ComboBox sensitivity = new();
     readonly TextBlock estimate = Text("",14,true), status = Text("",13,false,"Muted");
     readonly StackPanel editor = new();
     readonly ProgressBar progress = new() { Minimum = 0, Maximum = 1, Height = 4, Visibility = Visibility.Collapsed };
-    readonly Button make, cancel;
+    readonly Button make, cancel, analyze;
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(330) };
     readonly List<string> keys = new();
     private int revision;
+    private int phase;
+    private (int Source, int Kept)? analysis;
     private DateTime holdUntil;
     private string? lastFolder;
     private string VideoFolder => Path.Combine(Hub.Root, "Videos");
@@ -255,6 +326,15 @@ public sealed class ExportPage : Grid
         Setup(codec,s.Codec,"H.264 / AVC","H.265 / HEVC");
         Setup(quality,s.Quality,T("ex.normal"),T("ex.high"),T("ex.ultra"));
         Setup(frequency,s.Frequency,T("ex.off"),T("ex.day"),T("ex.week"),T("ex.month"));
+        Setup(sensitivity,s.SmartSensitivity,T("ex.adaptive"),T("ex.s1"),T("ex.s2"),T("ex.s3"),T("ex.s4"),T("ex.s5"));
+        smart.Content = Text(T("ex.skip"),14,true);
+        smart.IsChecked = s.SmartExport;
+        denoise.Content = Text(T("ex.noise"),13);
+        denoise.IsChecked = s.ReduceNoise;
+        lighting.Content = Text(T("ex.light"),13);
+        lighting.IsChecked = s.IgnoreLighting;
+        regions.Content = Text(T("ex.regions"),13);
+        regions.IsChecked = s.UseCameraRegions;
         step.Text = s.Step.ToString();
         duration.Text = s.Seconds.ToString();
         stamp.Content = Text(T("ex.stamp"),13);
@@ -271,6 +351,21 @@ public sealed class ExportPage : Grid
         var range = Section("ex.range",
             Row((1.5,Field("ex.start",dayA)),(1,Field("ex.timeA",timeA)),(1.5,Field("ex.end",dayB)),(1,Field("ex.timeB",timeB))),
             Row((1.5,Field("ex.camera",source)),(2,daily)));
+        analyze = Btn(T("ex.analyze"),async ()=>await AnalyzeAsync());
+        analyze.Margin = new Thickness(12,0,0,0);
+        var smartHead = Line(Line(Text(T("ex.smart"),17,true),smart),analyze);
+        var toggles = UI.Row((denoise,1),(lighting,1.2),(regions,1.35));
+        var choices = UI.Row((UI.Field("ex.sensitivity",sensitivity),1),(toggles,3.3));
+        var details = Stack(9, choices, Text(T("ex.smartHint"),12,false,"Muted"));
+        var selection = Stack(10, smartHead,details);
+        void OptionsChanged()
+        {
+            details.Visibility = analyze.Visibility = smart.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            QueueEstimate();
+        }
+        smart.Checked += (_,_)=>OptionsChanged();
+        smart.Unchecked += (_,_)=>OptionsChanged();
+        OptionsChanged();
         var movie = Section("ex.movie",
             Row((1,Field("ex.size",size)),(1,Field("ex.rate",fps)),(1,Field("ex.codec",codec)),(1,Field("ex.quality",quality))),
             Row((1,Field("ex.step",step)),(1.35,Field("ex.seconds",duration)),(1.6,stamp)));
@@ -282,7 +377,7 @@ public sealed class ExportPage : Grid
         var intro = Text(T("ex.autoInfo"),13,false,"Muted");
         intro.VerticalAlignment = VerticalAlignment.Center;
         var auto = Section("ex.auto",Line(Row((1,Field("ex.frequency",frequency)),(2,intro)),save));
-        foreach (var section in new[]{range,movie,auto})
+        foreach (var section in new[]{range,selection,movie,auto})
         {
             var card = Card(section,16);
             card.Margin = new Thickness(0,0,0,12);
@@ -306,11 +401,16 @@ public sealed class ExportPage : Grid
         var footer = Card(Line(reports,actions),15);
         SetRow(footer,2);
         Children.Add(footer);
-        foreach (var c in new[]{source,fps}) c.SelectionChanged += (_,_)=>QueueEstimate();
+        foreach (var c in new[]{source,sensitivity}) c.SelectionChanged += (_,_)=>QueueEstimate();
+        fps.SelectionChanged += (_,_)=>QueueEstimate(false);
         foreach (var d in new[]{dayA,dayB}) d.SelectedDateChanged += (_,_)=>QueueEstimate();
-        foreach (var t in new[]{timeA,timeB,step,duration}) t.TextChanged += (_,_)=>QueueEstimate();
-        daily.Checked += (_,_)=>QueueEstimate();
-        daily.Unchecked += (_,_)=>QueueEstimate();
+        foreach (var t in new[]{timeA,timeB}) t.TextChanged += (_,_)=>QueueEstimate();
+        foreach (var t in new[]{step,duration}) t.TextChanged += (_,_)=>QueueEstimate(false);
+        foreach (var box in new[]{daily,denoise,lighting,regions})
+        {
+            box.Checked += (_,_)=>QueueEstimate();
+            box.Unchecked += (_,_)=>QueueEstimate();
+        }
         timer.Tick += async (_,_)=> { timer.Stop(); await EstimateAsync(); };
         Loaded += (_,_)=>Refresh();
         Unloaded += (_,_)=> { timer.Stop(); revision++; };
@@ -337,7 +437,7 @@ public sealed class ExportPage : Grid
     {
         await WaitForIdleAsync();
         SetBusy(Hub.VideoBusy);
-        QueueEstimate();
+        QueueEstimate(false);
     }
     void SelectCamera(string key)
     {
@@ -400,11 +500,18 @@ public sealed class ExportPage : Grid
         return new ExportSettings
         {
             Rate=Rates[fps.SelectedIndex], Size=size.SelectedIndex, Codec=codec.SelectedIndex,
-            Quality=quality.SelectedIndex, Step=nth, Seconds=sec, Timestamp=stamp.IsChecked==true
+            Quality=quality.SelectedIndex, Step=nth, Seconds=sec, Timestamp=stamp.IsChecked==true,
+            SmartExport=smart.IsChecked==true, SmartSensitivity=sensitivity.SelectedIndex,
+            ReduceNoise=denoise.IsChecked==true, IgnoreLighting=lighting.IsChecked==true, UseCameraRegions=regions.IsChecked==true
         };
     }
-    void QueueEstimate()
+    void QueueEstimate(bool invalidate=true)
     {
+        if (invalidate)
+        {
+            analysis = null;
+            if (status.Text==T("ex.inspected")) status.Text="";
+        }
         revision++;
         timer.Stop();
         step.IsEnabled = !int.TryParse(duration.Text,out int seconds) || seconds == 0;
@@ -417,10 +524,16 @@ public sealed class ExportPage : Grid
         {
             var r = GetRange();
             var s = ReadOptions();
+            if (s.SmartExport && analysis is { } summary)
+            {
+                ShowSummary(summary.Source,summary.Kept,s);
+                return;
+            }
             int n = await Task.Run(()=>r.Read().Count);
             if (id != revision) return;
             int count = Movie.Count(s,n);
-            estimate.Text = n==0 ? T("ex.empty") : string.Format(T("ex.estimate"),n,count,(double)count/s.Rate);
+            estimate.Text = n==0 ? T("ex.empty") : s.SmartExport ? string.Format(T("ex.before"),n) :
+                string.Format(T("ex.estimate"),n,count,(double)count/s.Rate);
         }
         catch(Exception e) { if (id==revision) estimate.Text=e.Message; }
     }
@@ -431,13 +544,67 @@ public sealed class ExportPage : Grid
         status.Text = T("ex.fail")+"  "+message;
         Hub.Log("MP4 • "+e.Message);
     }
+    static string Summary(int sourceCount,int keptCount,ExportSettings s)
+    {
+        int frames = Movie.Count(s,keptCount);
+        return string.Format(T("ex.summary"),sourceCount,keptCount,sourceCount-keptCount,
+            1.0-(double)keptCount/sourceCount,frames,(double)frames/s.Rate);
+    }
+    void ShowSummary(int sourceCount,int keptCount,ExportSettings s)
+    {
+        analysis = (sourceCount,keptCount);
+        estimate.Text = Summary(sourceCount,keptCount,s);
+    }
+    async Task<List<Shot>> SelectAsync(List<Shot> photos,ExportSettings s,CancellationToken token,bool preview,bool scheduled)
+    {
+        if (!s.SmartExport || photos.Count==0) return photos;
+        int current = ++phase;
+        // Snapshot only the per-camera regions on the dispatcher. Capture can
+        // continue in the background and may update other camera information.
+        var cameras = s.UseCameraRegions ?
+            Hub.Cameras.Select(c=>new CameraConfig { Key=c.Key, Smart=c.Smart?.Copy() ?? new SmartOptions() }).ToArray()
+            : Array.Empty<CameraConfig>();
+        progress.Value=0;
+        status.Text=string.Format(T("ex.scanning"),0,photos.Count);
+        var p = new Progress<int>(n=>
+        {
+            if (phase != current || running?.Token != token) return;
+            progress.Value=(preview ? 1.0 : 0.5)*n/photos.Count;
+            status.Text=string.Format(T("ex.scanning"),n,photos.Count);
+        });
+        var selected = await Task.Run(()=>Movie.Filter(photos,s,cameras,p,token),token);
+        token.ThrowIfCancellationRequested();
+        phase++;
+        if (scheduled) estimate.Text=Summary(photos.Count,selected.Count,s);
+        else ShowSummary(photos.Count,selected.Count,s);
+        return selected;
+    }
+    async Task AnalyzeAsync()
+    {
+        try
+        {
+            var r=GetRange();
+            var s=ReadOptions();
+            if (!s.SmartExport) return;
+            await RunAsync(async token=>
+            {
+                analysis=null;
+                var photos=await Task.Run(r.Read,token);
+                token.ThrowIfCancellationRequested();
+                if (photos.Count==0) { estimate.Text=T("ex.empty"); status.Text=""; return; }
+                await SelectAsync(photos,s,token,true,false);
+                status.Text=T("ex.inspected");
+            },true);
+        }
+        catch(Exception e) { Report(e); }
+    }
     void SetBusy(bool busy)
     {
         editor.IsEnabled = !busy;
         progress.Visibility = cancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         make.Visibility = busy ? Visibility.Collapsed : Visibility.Visible;
     }
-    async Task RunAsync(Func<CancellationToken,Task> job)
+    async Task RunAsync(Func<CancellationToken,Task> job,bool analyzing=false,bool scheduled=false)
     {
         if (Hub.VideoBusy) return;
         Hub.VideoBusy = true;
@@ -446,35 +613,42 @@ public sealed class ExportPage : Grid
         try
         {
             SetBusy(true);
+            cancel.Content=T(analyzing?"ex.stopAnalysis":"ex.cancel");
             revision++;
             timer.Stop();
             progress.Value = 0;
             status.Text = T("ex.preparing");
             await job(token.Token);
         }
-        catch (OperationCanceledException) { status.Text=T("ex.canceled"); holdUntil=DateTime.Now.AddHours(1); }
-        catch (Exception e) { Report(e); holdUntil=DateTime.Now.AddMinutes(15); }
+        catch (OperationCanceledException) { status.Text=T(analyzing?"ex.stopped":"ex.canceled"); if (scheduled) holdUntil=DateTime.Now.AddHours(1); }
+        catch (Exception e) { Report(e); if (scheduled) holdUntil=DateTime.Now.AddMinutes(15); }
         finally
         {
             Hub.VideoBusy = false;
             running = null;
             current.TrySetResult();
             SetBusy(false);
-            QueueEstimate();
+            QueueEstimate(false);
         }
     }
-    async Task RenderAsync(List<Shot> photos, ExportSettings s, string path, bool replace, CancellationToken token)
+    async Task RenderAsync(List<Shot> photos, ExportSettings s, string path, bool replace, CancellationToken token, bool scheduled=false)
     {
+        var selected = await SelectAsync(photos,s,token,false,scheduled);
+        int current = ++phase;
+        progress.Value=s.SmartExport ? 0.5 : 0;
+        status.Text=T("ex.working");
         var p = new Progress<double>(v=>
         {
-            if (running?.Token != token) return;
-            progress.Value=v;
+            if (current!=phase || running?.Token != token) return;
+            progress.Value=s.SmartExport ? 0.5+0.5*v : v;
             status.Text=T("ex.working")+$"  {v:P0}";
         });
-        await Task.Run(()=>Movie.EncodeAsync(photos,s,path,replace,p,token),token);
+        await Task.Run(()=>Movie.EncodeAsync(selected,s,path,replace,p,token),token);
+        phase++;
         lastFolder = Path.GetDirectoryName(path);
-        Hub.Log("MP4 • "+path);
-        status.Text = T("ex.saved")+"  "+Path.GetFileName(path);
+        string details=s.SmartExport ? "  ·  "+Summary(photos.Count,selected.Count,s) : "";
+        Hub.Log("MP4 • "+path+details);
+        status.Text = T("ex.saved")+"  "+Path.GetFileName(path)+(scheduled?details:"");
     }
     async Task ManualAsync()
     {
@@ -495,7 +669,9 @@ public sealed class ExportPage : Grid
             bool replace = File.Exists(save.FileName);
             await RunAsync(async token=>
             {
+                analysis=null;
                 var items = await Task.Run(r.Read,token);
+                token.ThrowIfCancellationRequested();
                 if (items.Count==0) { status.Text=T("ex.empty"); return; }
                 await RenderAsync(items,s,save.FileName,replace,token);
             });
@@ -555,11 +731,11 @@ public sealed class ExportPage : Grid
                 token.ThrowIfCancellationRequested();
                 if (Hub.Root!=root) throw new OperationCanceledException();
                 string path=Path.Combine(root,"Videos",$"Auto_{begin:yyyy-MM-dd}_{end:yyyy-MM-dd}_{group.Key}.mp4");
-                if (!File.Exists(path)) await RenderAsync(group.ToList(),s,path,false,token);
+                if (!File.Exists(path)) await RenderAsync(group.ToList(),s,path,false,token,true);
             }
             if (shots.Count==0) status.Text=T("ex.empty");
             s.NextPeriod=end.AddTicks(1);
             Hub.Save("export",s);
-        });
+        },scheduled:true);
     }
 }

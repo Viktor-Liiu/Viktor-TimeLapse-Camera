@@ -1,0 +1,65 @@
+sm.title|Smart Capture|智能拍摄|智慧拍攝|Умная съёмка|スマート撮影
+sm.enable|Enable for this camera|为此摄像头启用|為此攝影機啟用|Включить для этой камеры|このカメラで有効にする
+sm.about|Compare each scheduled shot with the last saved photo. Skip similar frames and always keep manual shots.|定时拍摄时与上次保存的照片比较，跳过相似画面。手动拍摄始终保存。|定時拍攝時與上次儲存的相片比較，略過相似畫面。手動拍攝一律儲存。|Сравнивать кадры по расписанию с последним сохранённым снимком и пропускать похожие. Ручные снимки сохраняются всегда.|定期撮影時に直前に保存した写真と比較し、似た画像をスキップします。手動撮影は常に保存します。
+sm.sensitivity|Sensitivity|灵敏度|靈敏度|Чувствительность|感度
+sm.auto|Automatic|自动|自動|Автоматически|自動
+sm.min|Very low|很低|很低|Очень низкая|最低
+sm.low|Low|低|低|Низкая|低
+sm.medium|Medium|中|中|Средняя|中
+sm.high|High|高|高|Высокая|高
+sm.max|Very high|很高|很高|Очень высокая|最高
+sm.force|Save unchanged scenes after|无变化时的保底保存间隔|無變化時的保底儲存間隔|Сохранение без изменений через|変化がなくても保存する間隔
+sm.off|Off|关闭|關閉|Отключено|オフ
+sm.minutes|Enter 1–10,080 minutes.|请输入 1 至 10,080 分钟。|請輸入 1 至 10,080 分鐘。|Введите интервал от 1 до 10 080 минут.|1～10,080 分で入力してください。
+sm.schedule|Once this time has passed, keep the next scheduled photo even if the scene is unchanged.|达到该时长后，即使画面无变化，也会保存下一次定时拍摄的照片。|達到此時長後，即使畫面沒有變化，也會儲存下一次定時拍攝的相片。|По истечении интервала следующий кадр по расписанию сохраняется даже без изменений.|この時間が経過すると、変化がなくても次の定期撮影の写真を保存します。
+sm.preview|Preview & test|预览与测试|預覽與測試|Просмотр и проверка|プレビューとテスト
+sm.forget|Clear calibration|清除校准数据|清除校正資料|Сбросить калибровку|補正をリセット
+sm.advanced|Advanced settings|高级设置|進階設定|Дополнительные настройки|詳細設定
+sm.denoise|Reduce sensor noise|抑制传感器噪点|抑制感光元件雜訊|Подавлять шум|ノイズを低減
+sm.lighting|Ignore lighting shifts|忽略整体光照变化|忽略整體光線變化|Игнорировать смену освещения|照明全体の変化を無視
+sm.local|Detect local changes|检测局部变化|偵測局部變化|Замечать локальные изменения|局所的な変化を検出
+sm.threshold|Custom score threshold (%)|自定义评分阈值（%）|自訂分數門檻（%）|Свой порог изменения (%)|変化スコアのしきい値（%）
+sm.thresholdNote|Enter 0.01–100 to override sensitivity. Leave blank to use the sensitivity setting.|输入 0.01 至 100 可覆盖灵敏度设置。留空则使用所选灵敏度。|輸入 0.01 至 100 可覆寫靈敏度設定。留空則使用所選靈敏度。|Введите от 0,01 до 100 вместо настройки чувствительности. Оставьте поле пустым, чтобы использовать выбранную чувствительность.|0.01～100 を入力すると感度設定を上書きします。空欄の場合は選択した感度を使用します。
+sm.all|Full frame|整个画面|整個畫面|Весь кадр|画面全体
+sm.count|Included {0}   ·   Excluded {1}|检测区域 {0} 个   ·   忽略区域 {1} 个|偵測區域 {0} 個   ·   忽略區域 {1} 個|Включено {0}   ·   Исключено {1}|検出範囲 {0}   ·   除外範囲 {1}
+sm.calibrated|Noise calibrated|已校准噪点|已校正雜訊|Шум откалиброван|ノイズ補正済み
+sm.default|Default noise profile|默认噪点参数|預設雜訊參數|Базовый профиль шума|標準ノイズ設定
+sm.areaError|No detection area remains. Remove an exclusion or reset the regions.|没有可检测区域。请删除一个忽略区域或重置所有区域。|沒有可偵測區域。請刪除忽略區域或重設所有區域。|Не осталось области для анализа. Удалите исключение или сбросьте области.|検出範囲がありません。除外範囲を削除するか、リセットしてください。
+sm.unavailable|Close this window, refresh the camera list and try again.|请关闭此窗口，刷新摄像头列表后重试。|請關閉此視窗，重新整理攝影機清單後再試一次。|Закройте окно, обновите список камер и повторите попытку.|このウィンドウを閉じ、カメラ一覧を更新してから再試行してください。
+sm.connect|Connecting to the camera…|正在连接摄像头…|正在連線到攝影機…|Подключение к камере…|カメラに接続中…
+sm.include|Include|检测区域|偵測區域|Включить|検出範囲
+sm.exclude|Exclude|忽略区域|忽略區域|Исключить|除外範囲
+sm.delete|Delete selected|删除所选|刪除所選|Удалить область|選択範囲を削除
+sm.reset|Reset all|全部重置|全部重設|Сбросить всё|すべてリセット
+sm.calibrate|Calibrate noise · 10 s|校准噪点 · 10 秒|校正雜訊 · 10 秒|Калибровка шума · 10 с|ノイズ補正 · 10 秒
+sm.test|Run detection test · 60 s|测试变化检测 · 60 秒|測試變化偵測 · 60 秒|Тест изменений · 60 с|変化検出をテスト · 60 秒
+sm.stop|Stop test|停止测试|停止測試|Остановить|停止する
+sm.cancel|Cancel|取消|取消|Отмена|キャンセル
+sm.use|Use these settings|使用这些设置|使用這些設定|Применить к форме|設定を反映
+sm.draw|Drag to draw a region. Click a region to select it. Blue areas are included, orange areas are ignored. With no blue areas, the entire frame is checked except for exclusions.|拖动绘制区域，点击选中。蓝色为检测区域，橙色为忽略区域。未绘制蓝色区域时，检测忽略区域以外的整个画面。|拖曳繪製區域，按一下選取。藍色為偵測區域，橘色為忽略區域。未繪製藍色區域時，偵測忽略區域以外的整個畫面。|Выделите область мышью. Щёлкните, чтобы выбрать её. Синие области проверяются, оранжевые исключаются. Без синих областей проверяется весь кадр с учётом исключений.|ドラッグで範囲を描き、クリックで選択します。青は検出範囲、オレンジは除外範囲です。青の範囲がない場合は除外範囲以外の全体を確認します。
+sm.applied|Preview uses the current camera orientation. Return to Cameras and save changes to apply these settings.|预览使用已生效的画面方向。返回摄像头页面后，请保存更改以应用设置。|預覽使用目前生效的畫面方向。返回攝影機頁面後，請儲存變更以套用設定。|В предпросмотре используется текущая ориентация камеры. Сохраните изменения на странице камер.|現在適用中のカメラの向きでプレビューします。カメラ画面に戻り、変更を保存してください。
+sm.score|Change score|变化评分|變化分數|Изменение|変化スコア
+sm.limit|Threshold|阈值|門檻|Порог|しきい値
+sm.yellow|Yellow tiles show where changes were detected.|黄色方格表示检测到变化的位置。|黃色方格表示偵測到變化的位置。|Изменившиеся участки выделены жёлтым.|黄色のマスは変化を検出した位置です。
+sm.tools|Calibration & test|校准与测试|校正與測試|Калибровка и тест|補正とテスト
+sm.how|Only Automatic sensitivity uses calibration. Keep the scene still while calibrating. Tests save no images. Scheduled capture continues.|仅自动灵敏度使用校准数据。校准时请保持画面静止。测试本身不会保存照片，正常定时拍摄继续运行。|只有自動靈敏度會使用校正資料。校正時請保持畫面靜止。測試本身不會儲存相片，正常定時拍攝會繼續執行。|Калибровка действует только при автоматической чувствительности. Во время калибровки сцена должна быть неподвижной. Тест не сохраняет снимки. Съёмка по расписанию продолжается.|補正データは感度が自動のときだけ使用します。補正中は被写体を動かさないでください。テスト画像は保存しません。通常の定期撮影は継続します。
+sm.failed|Couldn’t analyze the image. Reset the regions and retry.|无法分析图像。请重置区域后重试。|無法分析影像。請重設區域後再試一次。|Не удалось обработать кадр. Сбросьте области и повторите попытку.|画像を解析できません。範囲をリセットして再試行してください。
+sm.interrupt|Too few fresh frames. Check the camera connection and repeat the test.|有效画面不足，请检查摄像头连接后重新测试。|有效畫面不足，請檢查攝影機連線後重新測試。|Недостаточно новых кадров. Проверьте подключение камеры и повторите тест.|新しいフレームが不足しています。カメラの接続を確認し、再試行してください。
+sm.busy|Another app is using a camera. Preview will resume when it’s free.|其他应用正在使用摄像头。空闲后将自动恢复预览。|其他應用程式正在使用攝影機。閒置後會自動恢復預覽。|Камера занята другим приложением. Просмотр возобновится, когда она освободится.|別のアプリがカメラを使用中です。利用可能になると再開します。
+sm.retry|Waiting for video. Check the cable and camera permissions.|等待画面中，请检查连接线和摄像头权限。|正在等待畫面，請檢查連接線與攝影機權限。|Нет изображения. Проверьте кабель и разрешения камеры.|映像を待っています。接続とカメラへのアクセス権を確認してください。
+sm.baseline|First frame · reference|首帧 · 参考画面|首張 · 參考畫面|Первый кадр для сравнения|最初のフレームを基準に設定
+sm.wouldSave|Would save|预计保存|預計儲存|Сохранить кадр|保存対象
+sm.wouldSkip|Would skip|预计跳过|預計略過|Пропустить кадр|スキップ対象
+sm.frames|{0} samples|已采样 {0} 帧|已取樣 {0} 張|Образцов {0}|{0} サンプル
+sm.measure|Keep {0} · Skip {1}|保存 {0} · 跳过 {1}|儲存 {0} · 略過 {1}|Сохранить {0} · Пропустить {1}|保存 {0} · スキップ {1}
+sm.keepStill|Keep the camera and scene still for 10 seconds.|请保持摄像头和画面静止 10 秒。|請讓攝影機和畫面保持靜止 10 秒。|Не двигайте камеру и объекты в течение 10 секунд.|カメラと被写体を 10 秒間動かさないでください。
+sm.rate|Sampling once per second. Move an object through the area to test detection.|每秒采样一次。请在检测区域内移动物体以测试效果。|每秒取樣一次。請在偵測區域內移動物體來測試效果。|Анализ раз в секунду. Передвиньте предмет в области обнаружения.|毎秒 1 回サンプリングします。検出範囲内で物を動かして確認してください。
+sm.done|Noise calibrated. Save changes on the Cameras page to keep this profile.|校准完成。请在摄像头页面保存更改以保留校准数据。|校正完成。請在攝影機頁面儲存變更以保留校正資料。|Калибровка завершена. Сохраните изменения на странице камер.|補正が完了しました。カメラ画面で変更を保存してください。
+sm.savings|Estimated space saved at one frame per second: {0:0}%. Actual savings depend on your schedule and scene.|按每秒一帧估算，可节省约 {0:0}% 空间。实际节省量取决于拍摄计划和场景。|以每秒一張估算，可節省約 {0:0}% 空間。實際節省量取決於拍攝排程和場景。|При одном кадре в секунду экономия около {0:0}%. Результат зависит от расписания и сцены.|毎秒 1 枚の場合、容量を約 {0:0}% 節約できる見込みです。実際の効果は撮影間隔と被写体によって異なります。
+sm.calibrating|Calibrating noise|正在校准噪点|正在校正雜訊|Калибровка шума|ノイズ補正中
+sm.testing|Testing detection|正在测试检测效果|正在測試偵測效果|Тест изменений|変化検出をテスト中
+sm.live|Live analysis|实时分析|即時分析|Анализ в реальном времени|リアルタイム解析
+sm.selected|Selected|已选中|已選取|Выбрано|選択中
+sm.cancelled|Stopped. No test images were saved.|已停止，未保存测试照片。|已停止，未儲存測試相片。|Тест остановлен. Тестовые кадры не сохранены.|停止しました。テスト画像は保存していません。
+sm.tooMany|Up to 32 regions. Delete one to draw another.|最多绘制 32 个区域。请先删除一个区域。|最多繪製 32 個區域，請先刪除一個區域。|Можно задать до 32 областей. Удалите одну, чтобы добавить новую.|範囲は 32 個までです。不要な範囲を削除してください。
+sm.newArea|Regions changed. Recalibrate for this view if needed.|区域已变更。可按需重新校准噪点。|區域已變更。可視需要重新校正雜訊。|Области изменены. При необходимости повторите калибровку.|範囲を変更しました。必要に応じて再度補正してください。

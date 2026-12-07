@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using System.Windows.Controls;
 using System.Collections.Generic;
 using System.Threading;
+using System.Text.Json;
 namespace Viktor;
 public sealed class FakeSession : IAsyncDisposable {
     public static bool Busy;
@@ -23,10 +24,11 @@ public partial class Shell {
     public async Task Exercise(BitmapSource image){
         var list=Hub.Cameras;
         var s=Hub.S;
-        foreach(var c in list){c.Enabled=true;c.Seconds=2;c.Threshold=1;}
+        foreach(var c in list){c.Enabled=true;c.Seconds=2;c.Smart.Enabled=true;}
         FakeSession.Frame=image;s.Running=true;
         await Task.Delay(3000);
         foreach(var job in engine.Jobs.Values)if(job.State!="same"||job.C.Samples.Count!=2)throw new Exception("Motion: "+job.State+" "+job.Error);
+        if(list.Any(c=>c.Totals.Saved!=1||c.Totals.Skipped!=1||c.Totals.Savings!=.5||c.Totals.SkippedBytes!=c.Samples.Last()))throw new Exception("Smart counters");
         FakeSession.Busy=true;
         await Task.Delay(1400);
         if(engine.Jobs.Values.Any(w=>w.Streaming||w.State!="busy"))throw new Exception("yield");
@@ -50,6 +52,26 @@ class Verify {
         Environment.ExitCode=app.Run();
     }
     static void Assert(bool b,string key){if(!b)throw new Exception(key);Console.WriteLine("PASS "+key);}
+    static void PolicyTests(BitmapSource image, DateTime t){
+        Assert(!new CameraConfig().Smart.Enabled&&!new ExportSettings().SmartExport,"opt-in defaults");
+        var c=JsonSerializer.Deserialize<CameraConfig>("""{"Threshold":2}""")!;
+        Assert(c.Smart.Enabled&&c.Smart.Sensitivity==3&&c.Smart.ForceMinutes==0&&c.ReviewSensitivity,"legacy migration");
+        Assert(!JsonSerializer.Deserialize<CameraConfig>("""{"Threshold":0}""")!.Smart.Enabled,"legacy disabled");
+        c.Smart.ForceMinutes=15;
+        c.Smart.Regions.Add(new(.1,.2,.3,.4,false));c.Smart.Calibration=new double[48];
+        c.Totals=new CaptureTotals(3,4,300,400,1);
+        var restored=JsonSerializer.Deserialize<CameraConfig>(JsonSerializer.Serialize(c))!;
+        Assert(restored.Smart.Regions.SequenceEqual(c.Smart.Regions)&&restored.Smart.Calibration.Length==48&&restored.Smart.ForceMinutes==15&&restored.Totals==c.Totals,"settings round trip");
+        CapturePolicy.UpdateGeometry(c.Smart,c,90,true,false,"");
+        var r=c.Smart.Regions.Single();
+        Assert(Math.Abs(r.X-.4)<1e-6&&Math.Abs(r.Y-.6)<1e-6&&c.Smart.Calibration.Length==0,"region remapping and calibration reset");
+        var policy=new CapturePolicy(c.Smart);
+        Assert(policy.Evaluate(image,t,false)==CaptureChoice.Save&&policy.Evaluate(image,t.AddMinutes(1),false)==CaptureChoice.Save,"retry after failed write");
+        policy.Saved(t.AddMinutes(1));
+        Assert(policy.Evaluate(image,t.AddMinutes(15),false)==CaptureChoice.Skip&&policy.Evaluate(image,t.AddMinutes(16),false)==CaptureChoice.Periodic,"periodic save boundary");
+        policy.Saved(t.AddMinutes(16));
+        Assert(policy.Evaluate(image,t.AddMinutes(17),false)==CaptureChoice.Skip&&policy.Evaluate(image,t.AddMinutes(17),true)==CaptureChoice.Save,"manual bypass and periodic reset");
+    }
     static async Task Check(){
         var folder=Path.Combine(Directory.GetCurrentDirectory(),"Testing-"+Guid.NewGuid().ToString("N")[..5]);Directory.CreateDirectory(folder);
         Hub.S=new Settings{Root=folder};UI.Apply();
@@ -59,6 +81,8 @@ class Verify {
         var day=new DateTime(2026,12,7);
         Assert(c.Scheduled(day.AddHours(21))&&c.Scheduled(day.AddHours(25))&&!c.Scheduled(day.AddHours(26))&&!c.Scheduled(day.AddHours(3)),"overnight");
         var image=new BitmapImage(new Uri(Path.GetFullPath("fixture.jpg")));image.Freeze();
+        DetectorTests.Run();
+        PolicyTests(image,day);
         var frame=Worker.Adjust(image,new(){Rotate=90,FlipX=true});
         Assert(frame.PixelWidth==image.PixelHeight&&frame.IsFrozen,"transform");
         var jpg=Worker.Encode(frame,92);
@@ -79,6 +103,13 @@ class Verify {
         try{Hub.Store(a,DateTime.Today,jpg);throw new Exception("reserve");}catch(IOException){Console.WriteLine("PASS reserve");}
         Hub.S.ReserveGB=2;
         var all=Hub.Photos(t,t.AddHours(1));var mp4=Path.Combine(folder,"QA.mp4");
+        var options=new ExportSettings();
+        Assert(Movie.Filter(all,options,cams,null,CancellationToken.None).Count==20,"keep all by default");
+        options.SmartExport=true;
+        var reduced=await Task.Run(()=>Movie.Filter(all,options,cams,null,CancellationToken.None));
+        Assert(reduced.Count==2&&reduced.Select(x=>x.CameraKey).Distinct().Count()==2,"independent export cameras");
+        await Movie.EncodeAsync(reduced,options,Path.Combine(folder,"Filtered.mp4"),false,new Progress<double>(),CancellationToken.None);
+        Assert(all.All(x=>File.ReadAllBytes(x.Path).SequenceEqual(jpg)),"filtering preserves all originals");
         await Movie.EncodeAsync(all,new ExportSettings{Timestamp=true,Seconds=2,Rate=24},mp4,false,new Progress<double>(),CancellationToken.None);
         Assert(File.Exists(mp4)&&File.ReadAllBytes(first=all[0].Path).SequenceEqual(jpg),"export and unchanged original");
         foreach(string language in UI.Codes)foreach(int theme in new[]{1,2}){

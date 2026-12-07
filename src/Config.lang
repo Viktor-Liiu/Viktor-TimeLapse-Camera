@@ -10,7 +10,7 @@ mirror|Flip horizontally|水平镜像|水平翻轉|Отразить по гор�
 flip|Flip vertically|垂直翻转|垂直翻轉|Отразить по вертикали|上下反転
 apply|Save changes|保存更改|儲存變更|Сохранить|変更を保存
 applied|Changes saved|更改已保存|已儲存變更|Изменения сохранены|変更を保存しました
-invalid|Use an interval of 2–86,400 whole seconds, JPEG quality of 1–100 and a change threshold of 0–100%. Enter times as HH:mm and select at least one weekday.|间隔须为 2 至 86,400 的整数秒，JPEG 画质须为 1 至 100，变化阈值须为 0 至 100%。请按 HH:mm 输入时间，并选择至少一天。|間隔須為 2 至 86,400 的整數秒，JPEG 畫質須為 1 至 100，變化門檻須為 0 至 100%。請以 HH:mm 輸入時間，並至少選取一天。|Интервал от 2 до 86 400 целых секунд, качество JPEG от 1 до 100, порог изменения от 0 до 100 %. Введите время в формате ЧЧ:ММ и выберите хотя бы один день недели.|間隔は 2～86,400 の整数秒、JPEG 画質は 1～100、変化のしきい値は 0～100% で指定してください。時刻は HH:mm で入力し、曜日を 1 つ以上選んでください。
+invalid|Enter an interval of 2–86,400 whole seconds, JPEG quality from 1 to 100 and times in HH:mm format. Select at least one weekday.|请输入 2 至 86,400 的整数秒、1 至 100 的 JPEG 画质和 HH:mm 格式的时间。请至少选择一天。|請輸入 2 至 86,400 的整數秒、1 至 100 的 JPEG 畫質，以及 HH:mm 格式的時間。請至少選擇一天。|Интервал от 2 до 86 400 целых секунд, качество JPEG от 1 до 100. Введите время в формате ЧЧ:ММ и выберите хотя бы один день недели.|間隔は 2～86,400 の整数秒、JPEG 画質は 1～100、時刻は HH:mm 形式で入力してください。曜日を 1 つ以上選んでください。
 mode|Camera access|摄像头工作模式|攝影機運作模式|Режим камеры|カメラの接続方法
 meeting|Automatic keeps the camera open for intervals under 30 seconds. When another app is detected using a camera, capture pauses on all cameras. Simultaneous starts can still conflict.|自动模式在间隔小于 30 秒时持续开启摄像头。检测到其他应用使用摄像头后，本软件会暂停所有摄像头的拍摄。同时启动时仍可能冲突。|自動模式在間隔小於 30 秒時保持攝影機開啟。偵測到其他應用程式使用攝影機時，會暫停所有攝影機的拍攝。同時啟動仍可能發生衝突。|В авторежиме при интервале менее 30 секунд камера остаётся включённой. Если другое приложение использует камеру, съёмка на всех камерах приостанавливается. При одновременном запуске возможен конфликт.|自動モードでは間隔が 30 秒未満のときに接続を維持します。他のアプリによるカメラの使用を検出すると、すべてのカメラで撮影を一時停止します。同時に起動すると競合することがあります。
 schedule|Capture schedule|拍摄计划|拍攝排程|Расписание съёмки|撮影スケジュール
@@ -22,8 +22,6 @@ overnight|Set matching times for all-day capture. An overnight session belongs t
 image|Image settings|图像设置|影像設定|Изображение|画像設定
 quality|JPEG quality (1–100)|JPEG 画质（1–100）|JPEG 畫質（1–100）|Качество JPEG (1–100)|JPEG 画質（1～100）
 rotate|Rotation|旋转角度|旋轉角度|Поворот|回転
-difference|Change threshold (%)|画面变化阈值（%）|畫面變化門檻（%）|Порог изменения (%)|変化のしきい値（%）
-detection|Skip scheduled photos when the average grayscale difference from the last saved photo is below this percentage. Set to 0 to save every photo.|与上一张已保存照片相比，若平均灰度差百分比低于阈值，则跳过本次定时拍摄。设为 0 可保存每张照片。|與上一張已儲存的相片相比，若平均灰階差異百分比低於門檻，就略過本次定時拍攝。設為 0 可儲存每張相片。|Если средняя разница яркости с последним сохранённым снимком ниже этого процента, кадр по расписанию пропускается. При 0 сохраняются все кадры.|前回保存した写真と比べてグレースケールの平均差がこの割合を下回ると、定期撮影の写真を保存しません。0 ですべての写真を保存します。
 clean|Automatically delete old photos|自动删除旧照片|自動刪除舊相片|Автоматически удалять старые снимки|古い写真を自動削除
 browse|Browse…|浏览…|瀏覽…|Обзор…|参照…
 wait|Wait for the current operation to finish, then try again.|请等待当前操作完成后再试。|請等候目前的作業完成後再試。|Дождитесь завершения текущей операции и повторите попытку.|現在の処理が完了してから、もう一度お試しください。

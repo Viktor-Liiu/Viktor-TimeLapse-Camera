@@ -5,13 +5,14 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Globalization;
 using System.Diagnostics;
 using System.Threading;
 using Microsoft.Win32;
 namespace Viktor;
 
-public sealed class CameraConfig {
+public sealed class CameraConfig : IJsonOnDeserialized {
     public string Id {get;set;}="";
     public string Name {get;set;}="";
     public string Key {get;set;}="";
@@ -23,7 +24,23 @@ public sealed class CameraConfig {
     public int Rotate {get;set;}
     public bool FlipX {get;set;}
     public bool FlipY {get;set;}
-    public double Threshold {get;set;}
+    public SmartOptions Smart {get;set;}=new();
+    public CaptureTotals Totals {get;set;}=new();
+    public bool ReviewSensitivity {get;set;}
+    [JsonPropertyName("Threshold"),JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public double OldThreshold {get;set;}
+    void IJsonOnDeserialized.OnDeserialized(){
+        // Preserve the intention of 1.1 settings. The two detectors use different units.
+        Smart ??= new();
+        Totals ??= new();
+        if (OldThreshold > 0) {
+            Smart.Enabled=true;
+            Smart.Sensitivity=OldThreshold switch { <=0.5 => 5, <=1 => 4, <=2 => 3, <=5 => 2, _ => 1 };
+            Smart.ForceMinutes=0;
+            ReviewSensitivity=true;
+            OldThreshold=0;
+        }
+    }
     public int Start {get;set;}
     public int End {get;set;}
     public int Week {get;set;}=127;

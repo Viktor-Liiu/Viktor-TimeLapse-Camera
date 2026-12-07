@@ -9,7 +9,7 @@
  <ApplicationIcon>Camera.ico</ApplicationIcon>
  <Authors>Viktor (Xuanyu) Liu</Authors>
  <Product>Viktor's TimeLapse Camera</Product>
- <Version>1.1</Version>
+ <Version>1.2</Version>
  <InformationalVersion>$(Version)</InformationalVersion>
  <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
  <RepositoryUrl>https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera</RepositoryUrl>

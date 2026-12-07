@@ -14,9 +14,11 @@ public sealed class Worker(CameraConfig camera) {
     public volatile string Error="";
     public volatile bool Live,Manual,Streaming;
     public BitmapSource? Last;
-    public DateTime Next,LastAt;
+    public DateTime Next,LastAt,ObservedAt;
     public string LastPath="";
-    private byte[]? previous;
+    public volatile SmartResult? LastComparison;
+    private CapturePolicy? policy;
+    DateTime statusAt;
     public CancellationTokenSource Cancel=new();
     public Task Loop=Task.CompletedTask;
     public void Launch()=>Loop=Task.Run(Run);
@@ -37,16 +39,12 @@ public sealed class Worker(CameraConfig camera) {
         }
         frame.Freeze();return frame;
     }
-    static byte[] Signature(BitmapSource frame){
-        var small=new TransformedBitmap(frame,new ScaleTransform(48d/frame.PixelWidth,32d/frame.PixelHeight));
-        var gray=new FormatConvertedBitmap(small,PixelFormats.Gray8,null,0);
-        var buf=new byte[gray.PixelWidth*gray.PixelHeight];gray.CopyPixels(buf,gray.PixelWidth,0);return buf;
-    }
     public static byte[] Encode(BitmapSource frame,int quality) {
         using var ms=new MemoryStream();var enc=new JpegBitmapEncoder{QualityLevel=quality};
         enc.Frames.Add(BitmapFrame.Create(frame));enc.Save(ms);return ms.ToArray();
     }
     void Status(string key,string err=""){
+        if(State!=key || Error!=err)statusAt=DateTime.Now;
         if((State!=key || Error!=err) && (key=="busy"||key=="fault"||key=="same"))
             Hub.Log(C.Name+" • "+UI.T(key)+" "+err);
         State=key;Error=err;
@@ -59,7 +57,7 @@ public sealed class Worker(CameraConfig camera) {
                 try{
                     var now=DateTime.Now;
                     bool automatic=Hub.S.Running&&C.Enabled&&C.Scheduled(now);
-                    if(!automatic){due=DateTime.MinValue;Next=due;}
+                    if(!automatic){due=DateTime.MinValue;Next=due;policy=null;}
                     bool manual=Manual;
                     bool scheduled=automatic&&now>=due;
                     bool take=manual||scheduled;
@@ -67,8 +65,9 @@ public sealed class Worker(CameraConfig camera) {
                     if(!(keep||take)){
                         await Close();
                         if(!automatic){
-                            if(State!="fault"&&State!="saved"&&State!="busy")Status(C.Enabled&&Hub.S.Running?"outside":"off");
-                        }else if(State!="same")Status("waiting");
+                            if(State is not ("fault" or "saved" or "busy" or "sc.periodic") || (now-statusAt).TotalSeconds>=6)
+                                Status(C.Enabled&&Hub.S.Running?"outside":"off");
+                        }else if(State!="same" && State!="sc.periodic")Status("waiting");
                     } else if(now>=retry||manual) {
                         if(now>=check){busy=CamSession.OtherAppActive();check=now.AddMilliseconds(800);}
                         if(busy){
@@ -83,27 +82,34 @@ public sealed class Worker(CameraConfig camera) {
                             if(take||Live&&now>=refresh){
                                 var raw=await session.FrameAsync(token);
                                 token.ThrowIfCancellationRequested();
-                                var frame=Adjust(raw,C);Last=frame;refresh=DateTime.Now.AddMilliseconds(120);
+                                var frame=Adjust(raw,C);ObservedAt=DateTime.Now;Last=frame;refresh=DateTime.Now.AddMilliseconds(120);
                                 if(take && (manual || Hub.S.Running&&C.Scheduled(DateTime.Now))){
                                     Manual=false;
-                                    var stamp=DateTime.Now;
-                                    var sig=Signature(frame);
+                                    var stamp=ObservedAt;
+                                    var slot=scheduled && due!=DateTime.MinValue ? due : now;
+                                    if (slot.AddSeconds(C.Seconds)<=now) slot=now;
+                                    policy??=new CapturePolicy(C.Smart);
+                                    var choice=policy.Evaluate(frame,slot,manual);
+                                    LastComparison=policy.Latest;
+                                    // Encode even a skipped frame in memory for an exact JPEG byte count.
                                     var data=Encode(frame,C.Quality);
                                     string res=raw.PixelWidth+"x"+raw.PixelHeight;
                                     if(C.Actual!=res){C.Actual=res;C.Samples=new();}
                                     C.Samples=C.Samples.TakeLast(29).Append(data.Length).ToList();
-                                    if(!manual && C.Threshold>0 && previous?.Length==sig.Length &&
-                                        sig.Select((v,i)=>Math.Abs(v-previous[i])).Average()/2.55<C.Threshold)Status("same");
+                                    if(choice==CaptureChoice.Skip)Status("same");
                                     else {
-                                        LastPath=Hub.Store(C,stamp,data);LastAt=stamp;previous=sig;
-                                        Hub.Log(C.Name+" • "+Path.GetFileName(LastPath)+" • "+Hub.Size(data.Length));Status("saved");
+                                        LastPath=Hub.Store(C,stamp,data);LastAt=stamp;policy.Saved(slot);
+                                        string saved=choice==CaptureChoice.Periodic?"sc.periodic":"saved";
+                                        Hub.Log(C.Name+" • "+Path.GetFileName(LastPath)+" • "+Hub.Size(data.Length)+(choice==CaptureChoice.Periodic?" • "+UI.T(saved):""));Status(saved);
                                     }
+                                    if(!manual && C.Smart.Enabled)
+                                        C.Totals=C.Totals.Count(choice==CaptureChoice.Skip,choice==CaptureChoice.Periodic,data.Length);
                                     if(scheduled){
                                         if(due==DateTime.MinValue)due=now;
                                         double slots=Math.Max(1,Math.Floor((stamp-due).TotalSeconds/C.Seconds)+1);
                                         Next=due=due.AddSeconds(C.Seconds*slots);
                                     }
-                                    if(C.Samples.Count<4||stamp.Minute%10==0)Hub.Save();
+                                    if(C.Samples.Count<4 || C.Smart.Enabled || stamp.Minute%10==0)Hub.Save();
                                     if(!keep)await Close();
                                 } else if(State!="same")Status("preview");
                             }else if(State=="opening")Status("waiting");
