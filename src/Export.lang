@@ -1,0 +1,44 @@
+ex.title|Video export|导出视频|匯出影片|Экспорт видео|動画の書き出し
+ex.open|Open video folder|打开视频目录|開啟影片資料夾|Папка с видео|動画フォルダーを開く
+ex.range|Photos to include|选择照片范围|選取相片範圍|Выбор снимков|写真の範囲
+ex.start|Start date|开始日期|開始日期|Первая дата|開始日
+ex.timeA|From|起始时间|開始時間|С|開始時刻
+ex.end|End date|结束日期|結束日期|Последняя дата|終了日
+ex.timeB|Until|结束时间|結束時間|До|終了時刻
+ex.camera|Camera|摄像头|攝影機|Камера|カメラ
+ex.repeat|Use this time range each day|每天仅选取此时间段|每天僅選取此時段|Одинаковые часы для всех дней|毎日この時間帯のみを使用
+ex.all|All cameras in time order|所有摄像头，按时间合并|所有攝影機，依時間合併|Все камеры по времени|すべてのカメラを時系列で結合
+ex.movie|MP4 settings|MP4 视频设置|MP4 影片設定|Параметры MP4|MP4 設定
+ex.size|Resolution|分辨率|解析度|Разрешение|解像度
+ex.rate|Frame rate|帧率|影格速率|Частота кадров|フレームレート
+ex.codec|Codec|编码格式|編碼格式|Кодек|コーデック
+ex.quality|Quality|画质|畫質|Качество|画質
+ex.original|Original size|原始分辨率|原始解析度|Исходное|元のサイズ
+ex.normal|Standard|标准|標準|Стандартное|標準
+ex.high|High|高|高|Высокое|高画質
+ex.ultra|Very high|超高|極高|Максимальное|最高画質
+ex.step|Take every Nth photo|每 N 张选取 1 张|每 N 張選取 1 張|Каждый N-й снимок|N 枚ごとに 1 枚
+ex.seconds|Target length in seconds|目标时长（秒）|目標長度（秒）|Длительность в секундах|目標の長さ（秒）
+ex.stamp|Show capture date and time|显示拍摄日期和时间|顯示拍攝日期與時間|Дата и время съёмки|撮影日時を表示
+ex.hint|Set length to 0 to use the photo interval. A fixed length samples or repeats photos evenly. Original photos stay unchanged.|时长设为 0 时按指定间隔抽取照片。指定时长后将均匀抽取或重复照片。原始照片保持不变。|長度設為 0 時依間隔選取相片。指定長度後將平均選取或重複相片。原始相片維持不變。|При длине 0 используется шаг отбора. При заданной длине снимки равномерно выбираются или повторяются. Оригиналы сохраняются.|長さが 0 の場合は指定の間隔で写真を選びます。長さを指定すると写真を均等に間引くか繰り返します。元の写真は変更しません。
+ex.auto|Automatic export|自动生成视频|自動產生影片|Автоматический экспорт|自動書き出し
+ex.autoInfo|Save the MP4 settings above for each completed period. Each camera gets its own video using all hours.|保存上方的 MP4 设置。每个周期结束后，将使用全天照片为每台摄像头单独生成视频。|儲存上方 MP4 設定。每個週期結束後，以全天相片為各攝影機分別產生影片。|Сохраните параметры MP4. В конце периода для каждой камеры создаётся видео за все часы.|上の MP4 設定を保存します。各期間の終了時に、全時間帯の写真を使ってカメラごとに動画を作成します。
+ex.frequency|Schedule|生成周期|產生週期|Расписание|スケジュール
+ex.off|Off|关闭|關閉|Выкл.|オフ
+ex.day|Daily|每天|每天|Ежедневно|毎日
+ex.week|Weekly|每周|每週|Еженедельно|毎週
+ex.month|Monthly|每月|每月|Ежемесячно|毎月
+ex.apply|Save settings|保存设置|儲存設定|Сохранить|設定を保存
+ex.applied|Video settings and schedule saved.|已保存视频设置和自动生成计划。|已儲存影片設定和自動產生排程。|Настройки видео и расписание сохранены.|動画設定とスケジュールを保存しました。
+ex.make|Export MP4|导出 MP4|匯出 MP4|Создать MP4|MP4 を書き出す
+ex.cancel|Cancel export|取消导出|取消匯出|Отменить экспорт|書き出しを中止
+ex.canceled|Export canceled.|已取消导出。|已取消匯出。|Экспорт отменён.|書き出しを中止しました。
+ex.preparing|Reading photos…|正在读取照片…|正在讀取相片…|Чтение снимков…|写真を読み込み中…
+ex.working|Encoding video|正在编码|正在編碼|Кодирование|動画を変換中
+ex.estimate|{0:N0} photos   ·   {1:N0} frames   ·   {2:N2} s|{0:N0} 张照片   ·   {1:N0} 帧   ·   {2:N2} 秒|{0:N0} 張相片   ·   {1:N0} 影格   ·   {2:N2} 秒|Снимков {0:N0}   ·   Кадров {1:N0}   ·   {2:N2} с|写真 {0:N0} 枚   ·   {1:N0} フレーム   ·   {2:N2} 秒
+ex.empty|No photos in the selected range.|所选范围内没有照片。|所選範圍內沒有相片。|За этот период нет снимков.|指定した範囲には写真がありません。
+ex.badDate|Check the date range and enter times as HH:mm or HH:mm:ss.|请检查日期范围，并以 HH:mm 或 HH:mm:ss 格式输入时间。|請檢查日期範圍，並以 HH:mm 或 HH:mm:ss 格式輸入時間。|Проверьте даты и введите время в формате ЧЧ:ММ или ЧЧ:ММ:СС.|日付の範囲を確認し、時刻を HH:mm または HH:mm:ss で入力してください。
+ex.badNumber|Choose a photo step from 1 to 1,000,000 and a length from 0 to 86,400 whole seconds.|抽取间隔须为 1 至 1,000,000 的整数，时长须为 0 至 86,400 的整数秒。|選取間隔須為 1 至 1,000,000 的整數，長度須為 0 至 86,400 的整數秒。|Укажите шаг от 1 до 1 000 000 и целое число секунд от 0 до 86 400.|間隔は 1～1,000,000 の整数、長さは 0～86,400 の整数秒で指定してください。
+ex.extension|Choose a file name ending in .mp4.|请选择以 .mp4 结尾的文件名。|請選擇以 .mp4 結尾的檔名。|Имя файла должно оканчиваться на .mp4.|ファイル名の末尾に .mp4 を付けてください。
+ex.fail|Export error|导出错误|匯出錯誤|Ошибка экспорта|書き出しエラー
+ex.saved|Saved|已保存|已儲存|Сохранено|保存しました

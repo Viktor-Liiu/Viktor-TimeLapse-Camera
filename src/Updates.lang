@@ -1,0 +1,26 @@
+up.title|Software updates|软件更新|軟體更新|Обновления|ソフトウェア更新
+up.auto|Check GitHub at startup and every 24 hours|启动时及此后每 24 小时检查 GitHub 更新|啟動時及之後每 24 小時檢查 GitHub 更新|Проверять GitHub при запуске и каждые 24 часа|起動時と以後 24 時間ごとに GitHub で更新を確認
+up.privacy|Only the release check contacts GitHub automatically. Photos stay on this PC. Downloads require your approval.|仅自动检查版本时会连接 GitHub。照片保留在本机，下载安装包前会征求你的同意。|僅自動檢查版本時會連線到 GitHub。相片保留在本機，下載安裝程式前會先徵求你的同意。|Программа обращается к GitHub для проверки версии. Снимки остаются на компьютере. Загрузка требует вашего согласия.|自動通信は GitHub での更新確認のみです。写真はこの PC に保存され、更新のダウンロードには確認が必要です。
+up.check|Check now|立即检查|立即檢查|Проверить сейчас|今すぐ確認
+up.site|View release notes|查看发布说明|查看版本說明|Описание выпуска|リリースノート
+up.idle|Stable releases only|仅检查正式版|僅檢查正式版|Только стабильные версии|安定版のみ
+up.save|Couldn’t save the update preference.|无法保存更新偏好设置。|無法儲存更新偏好設定。|Не удалось сохранить настройку обновлений.|更新設定を保存できませんでした。
+up.checking|Checking GitHub…|正在检查 GitHub…|正在檢查 GitHub…|Проверяем GitHub…|GitHub で確認中…
+up.available|Update available|发现新版本|有新版本可用|Доступна версия|新しいバージョンがあります
+up.click|Click to review the update.|点击查看更新。|按一下查看更新。|Нажмите для просмотра.|クリックして詳細を確認できます。
+up.latest|You’re up to date.|已是最新版本。|已是最新版本。|Установлена актуальная версия.|最新版です。
+up.noRelease|No public stable release was found.|未找到公开的正式版。|找不到公開的正式版。|Нет доступных стабильных выпусков.|公開されている安定版が見つかりません。
+up.network|Couldn’t reach GitHub. Try again later.|无法连接 GitHub，请稍后重试。|無法連線到 GitHub，請稍後重試。|Нет связи с GitHub. Повторите позже.|GitHub に接続できません。しばらくしてから再試行してください。
+up.invalid|Couldn’t verify the release or installer. Nothing was installed.|无法验证版本信息或安装包，未执行安装。|無法驗證版本資訊或安裝程式，未執行安裝。|Не удалось проверить выпуск или установщик. Установка отменена.|リリース情報またはインストーラーを検証できないため、インストールを中止しました。
+up.busy|Wait for the video export to finish before updating.|请等待视频导出完成后再更新。|請等待影片匯出完成後再更新。|Дождитесь завершения экспорта видео.|動画の書き出し完了後に更新してください。
+up.prompt|Download and verify this installer from GitHub? The app will briefly stop capturing, install the update and reopen. Your photos and settings will be kept.|是否从 GitHub 下载安装包并校验？软件会短暂停止拍摄，安装更新后自动重新打开。照片和设置会保留。|要從 GitHub 下載並驗證安裝程式嗎？軟體會暫停拍攝，安裝更新後自動重新開啟。相片和設定會保留。|Скачать и проверить установщик с GitHub? Съёмка ненадолго прервётся. После установки программа откроется снова. Снимки и настройки сохранятся.|GitHub からインストーラーをダウンロードして検証しますか？撮影を一時停止し、更新後にアプリを再起動します。写真と設定は保持されます。
+up.portable|This copy is running outside the installation folder. Open the release notes to download the installer manually.|当前程序位于安装目录以外，请在发布说明页面手动下载安装包。|目前程式位於安裝目錄以外，請在版本說明頁面手動下載安裝程式。|Приложение запущено вне папки установки. Скачайте установщик на странице выпуска.|インストール先以外の場所から実行中です。リリースノートからインストーラーをダウンロードしてください。
+up.install|Update and restart|更新并重启软件|更新並重新啟動軟體|Обновить и перезапустить|更新して再起動
+up.later|Later|稍后|稍後|Позже|後で
+up.cancel|Cancel|取消|取消|Отмена|キャンセル
+up.download|Downloading…|正在下载…|正在下載…|Загрузка…|ダウンロード中…
+up.verifying|Verifying installer…|正在校验安装包…|正在驗證安裝程式…|Проверка установщика…|インストーラーを検証中…
+up.restart|Restarting the app…|正在重启软件…|正在重新啟動軟體…|Перезапуск программы…|アプリを再起動中…
+up.cancelled|Download stopped. No changes were made.|下载已停止，未做任何更改。|下載已停止，未做任何變更。|Загрузка остановлена. Изменений нет.|ダウンロードを停止しました。変更はありません。
+up.failed|Update failed. Check your connection and disk space, then try again.|更新失败。请检查网络连接和磁盘空间后重试。|更新失敗。請檢查網路連線和磁碟空間後重試。|Ошибка обновления. Проверьте подключение и свободное место на диске.|更新できませんでした。ネットワークとディスクの空き容量を確認し、再試行してください。
+up.deferred|Update postponed. Check again when you’re ready.|已推迟更新。可以随时重新检查。|已延後更新，可隨時重新檢查。|Обновление отложено. Повторите проверку, когда будет удобно.|更新を延期しました。いつでも再確認できます。

@@ -1,0 +1,49 @@
+monitor|Capture|拍摄|拍攝|Съёмка|撮影
+cameras|Cameras|摄像头|攝影機|Камеры|カメラ
+playback|Playback|历史回放|歷史回放|Просмотр|再生
+export|Video export|视频导出|匯出影片|Экспорт видео|動画の書き出し
+storage|Storage|存储管理|儲存空間|Хранилище|ストレージ
+activity|Capture log|拍摄日志|拍攝記錄|Журнал съёмки|撮影ログ
+settings|Settings|设置|設定|Настройки|設定
+resume|Windows woke from sleep. Camera connections refreshed.|系统已唤醒，已刷新摄像头连接。|系統已喚醒，已重新整理攝影機連線。|После выхода из спящего режима подключения к камерам обновлены.|スリープから復帰し、カメラの接続を更新しました。
+open|Open window|打开主窗口|開啟主視窗|Открыть окно|ウィンドウを開く
+snap|Capture now|立即拍照|立即拍照|Сделать снимок|今すぐ撮影
+folder|Open folder|打开目录|開啟資料夾|Открыть папку|フォルダーを開く
+exit|Exit|退出软件|結束程式|Выход|終了
+cancelVideo|A video is being exported. Cancel the export and exit?|视频正在导出。要取消导出并退出软件吗？|正在匯出影片。要取消匯出並結束程式嗎？|Идёт экспорт видео. Отменить его и выйти?|動画の書き出しを中止して終了しますか？
+running|Schedule active|定时拍摄已开启|定時拍攝已開啟|По расписанию|定期撮影オン
+off|Paused|已暂停|已暫停|Приостановлено|一時停止中
+outside|Outside schedule|当前不在拍摄时段|目前不在拍攝時段|Вне расписания|撮影時間外
+same|No change detected|画面无变化，已跳过|畫面未變，已略過|Без изменений|変化なし・撮影をスキップ
+busy|Waiting for camera|等待其他应用释放摄像头|等候其他應用程式釋放攝影機|Камера занята|カメラの使用終了待ち
+fault|Retrying|出错，正在重试|發生錯誤，正在重試|Повторная попытка|エラー・再試行中
+waiting|Waiting for next photo|等待下次拍摄|等候下次拍攝|Ожидание съёмки|次の撮影待ち
+saved|Photo saved|照片已保存|相片已儲存|Снимок сохранён|写真を保存しました
+opening|Opening camera…|正在打开摄像头…|正在開啟攝影機…|Запуск камеры…|カメラを起動中…
+preview|Live preview|实时预览|即時預覽|Прямой эфир|ライブプレビュー
+low|Not enough free disk space. Check the storage reserve.|磁盘可用空间不足，请检查预留空间设置。|磁碟可用空間不足，請檢查保留空間設定。|Недостаточно места на диске. Проверьте резерв свободного места.|ディスクの空き容量が不足しています。確保する空き容量の設定を確認してください。
+limit|Photo storage limit reached. Free up space or raise the limit.|照片存储空间已达上限，请清理空间或提高上限。|相片儲存空間已達上限，請釋放空間或調高上限。|Хранилище снимков заполнено. Освободите место или увеличьте лимит.|写真の保存容量が上限に達しました。空き容量を増やすか上限を変更してください。
+next|Next photo in|下次拍摄倒计时|距下次拍攝|До снимка|次の撮影まで
+enabled|Cameras enabled|已启用摄像头|已啟用攝影機|Активные камеры|有効なカメラ
+pause|Pause|暂停拍摄|暫停拍攝|Пауза|一時停止
+start|Start|开始拍摄|開始拍攝|Начать|撮影開始
+enableOne|Enable at least one camera before starting.|请先启用至少一台摄像头。|請先啟用至少一台攝影機。|Сначала включите хотя бы одну камеру.|撮影するカメラを 1 台以上有効にしてください。
+offline|Disconnected|未连接|未連線|Нет связи|未接続
+refresh|Refresh|刷新|重新整理|Обновить|更新
+none|No camera detected|未检测到摄像头|未偵測到攝影機|Камера не найдена|カメラが見つかりません
+previewHint|Start a preview or capture a photo|开启预览或拍摄一张照片|開啟預覽或拍攝一張相片|Включите просмотр или сделайте снимок|プレビューを開始するか、写真を撮影してください
+resolution|Resolution|分辨率|解析度|Разрешение|解像度
+daily|Estimated per capture day|预计每天占用空间|預估每日用量|Объём за день съёмки|撮影日あたりの推定容量
+change|Manage storage|管理存储|管理儲存空間|Управление|保存先の管理
+live|Preview|开启预览|開啟預覽|Просмотр|プレビュー
+stopLive|Stop preview|停止预览|停止預覽|Скрыть просмотр|プレビュー停止
+first|Start or Capture now enables background operation and launch at Windows sign-in. Start also resumes scheduled capture on launch. Closing the window keeps the app in the tray.|点击“开始拍摄”或“立即拍照”后，软件会在后台运行并在登录 Windows 时启动。“开始拍摄”还会让软件下次启动时恢复定时拍摄。关闭窗口后，软件会留在系统托盘。|按下「開始拍攝」或「立即拍照」後，程式會在背景執行並於登入 Windows 時啟動。「開始拍攝」也會讓程式下次啟動時恢復定時拍攝。關閉視窗後，程式會留在系統匣。|«Начать» и «Сделать снимок» включают фоновую работу и запуск при входе в Windows. После «Начать» съёмка возобновится при запуске. Закрытие окна свернёт приложение в трей.|「撮影開始」または「今すぐ撮影」でバックグラウンド動作と Windows サインイン時の起動が有効になります。「撮影開始」では次回起動時に定期撮影も再開します。ウィンドウを閉じてもアプリはタスクトレイに残ります。
+firstNo|Start or Capture now enables background operation. Start also resumes scheduled capture on launch. Closing the window keeps the app in the tray. Launch at Windows sign-in is off.|点击“开始拍摄”或“立即拍照”后，软件会在后台运行。“开始拍摄”还会让软件下次启动时恢复定时拍摄。关闭窗口后，软件会留在系统托盘。登录 Windows 时自动启动已关闭。|按下「開始拍攝」或「立即拍照」後，程式會在背景執行。「開始拍攝」也會讓程式下次啟動時恢復定時拍攝。關閉視窗後，程式會留在系統匣。登入 Windows 時自動啟動已關閉。|«Начать» и «Сделать снимок» включают фоновую работу. После «Начать» съёмка возобновится при запуске. Закрытие окна свернёт приложение в трей. Запуск при входе в Windows выключен.|「撮影開始」または「今すぐ撮影」でバックグラウンド動作が有効になります。「撮影開始」では次回起動時に定期撮影も再開します。ウィンドウを閉じてもアプリはタスクトレイに残ります。サインイン時の起動はオフです。
+modeAuto|Automatic|自动模式|自動模式|Автоматически|自動
+modeOn|Keep camera open|持续开启摄像头|保持攝影機開啟|Постоянная работа|常時接続
+modeTemp|Open for each photo|仅拍照时开启|僅拍照時開啟|Только для снимка|撮影時のみ接続
+max|Maximum|最高分辨率|最高解析度|Максимальное|最大
+sample|Awaiting photo|等待拍照|等候拍照|Ждём снимок|撮影待ち
+photos|photos|张照片|張相片|фото|枚
+free|free|可用|可用|свободно|空き
+archive|Photo archive|照片存储目录|相片儲存資料夾|Архив снимков|写真の保存先

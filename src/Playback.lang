@@ -1,0 +1,32 @@
+pb.title|Playback|历史回放|歷史回放|Просмотр|再生
+pb.refresh|Refresh archive|刷新照片库|重新整理相片庫|Обновить архив|アーカイブを更新
+pb.copy|Save a copy|另存照片|另存相片|Сохранить копию|コピーを保存
+pb.movie|Export video|导出视频|匯出影片|Экспорт видео|動画を書き出す
+pb.camera|Camera|摄像头|攝影機|Камера|カメラ
+pb.all|All cameras|全部摄像头|所有攝影機|Все камеры|すべてのカメラ
+pb.lastmonth|Previous month|上个月|上個月|Предыдущий месяц|前の月
+pb.nextmonth|Next month|下个月|下個月|Следующий месяц|次の月
+pb.available|Photos on this day|当天有照片|當天有相片|Есть снимки|写真がある日
+pb.today|Go to today|回到今天|回到今天|Сегодня|今日に移動
+pb.earlier|Previous day with photos|上一个有照片的日期|上一個有相片的日期|Предыдущий день со снимками|写真がある前の日
+pb.later|Next day with photos|下一个有照片的日期|下一個有相片的日期|Следующий день со снимками|写真がある次の日
+pb.total|Photo|照片|相片|Снимок|写真
+pb.prev|Previous photo (←)|上一张 (←)|上一張 (←)|Предыдущий снимок (←)|前の写真 (←)
+pb.next|Next photo (→)|下一张 (→)|下一張 (→)|Следующий снимок (→)|次の写真 (→)
+pb.play|Play|播放|播放|Воспроизвести|再生
+pb.pause|Pause|暂停|暫停|Пауза|一時停止
+pb.jump|Enter a time as HH:mm:ss and press Enter to find the closest photo.|输入时间（时:分:秒），按回车跳到最近的照片。|輸入時間（時:分:秒），按 Enter 跳至最接近的相片。|Введите время в формате ЧЧ:ММ:СС и нажмите Enter, чтобы найти ближайший снимок.|時刻を HH:mm:ss 形式で入力し、Enter キーを押すと最も近い写真が表示されます。
+pb.speed|Playback speed in frames per second|播放速度（帧/秒）|播放速度（影格/秒）|Скорость просмотра в кадрах в секунду|再生速度（フレーム/秒）
+pb.reset|Reset export range to the full day|将导出范围重置为全天|將匯出範圍重設為全天|Выбрать весь день для экспорта|書き出し範囲を終日に戻す
+pb.from|Set start|设为起点|設為起點|Начало|開始点
+pb.to|Set end|设为终点|設為終點|Конец|終了点
+pb.intip|Start the video at this photo’s time|以当前照片的时间作为视频起点|將目前相片的時間設為影片起點|Начать видео со времени этого снимка|この写真の時刻を動画の開始点に設定
+pb.outtip|End the video at this photo’s time|以当前照片的时间作为视频终点|將目前相片的時間設為影片終點|Завершить видео на времени этого снимка|この写真の時刻を動画の終了点に設定
+pb.less|Zoom out|缩小|縮小|Уменьшить|縮小
+pb.more|Zoom in|放大|放大|Увеличить|拡大
+pb.fit|Fit photo to window|适应窗口|符合視窗大小|Вписать в окно|ウィンドウに合わせる
+pb.full|Toggle full screen (F11)|切换全屏 (F11)|切換全螢幕 (F11)|Полноэкранный режим (F11)|全画面表示の切り替え (F11)
+pb.empty|No photos for this date and camera.|此日期和摄像头下没有照片。|此日期和攝影機下沒有相片。|За этот день нет снимков с выбранной камеры.|この日付とカメラに該当する写真はありません。
+pb.loading|Loading photos…|正在加载照片…|正在載入相片…|Загрузка снимков…|写真を読み込んでいます…
+pb.error|Couldn’t read the archive.|无法读取照片库。|無法讀取相片庫。|Не удалось прочитать архив.|アーカイブを読み込めませんでした。
+pb.missing|This photo is missing or unreadable.|此照片已移除或无法读取。|此相片已移除或無法讀取。|Снимок отсутствует или повреждён.|写真が見つからないか、読み込めませんでした。

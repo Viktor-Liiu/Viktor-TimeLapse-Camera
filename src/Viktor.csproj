@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+ <OutputType>WinExe</OutputType>
+ <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+ <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
+ <Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+ <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+ <AssemblyName>ViktorTimeLapse</AssemblyName>
+ <ApplicationIcon>Camera.ico</ApplicationIcon>
+ <Authors>Viktor (Xuanyu) Liu</Authors>
+ <Product>Viktor's TimeLapse Camera</Product>
+ <Version>1.1</Version>
+ <InformationalVersion>$(Version)</InformationalVersion>
+ <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+ <RepositoryUrl>https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera</RepositoryUrl>
+</PropertyGroup>
+<ItemGroup><EmbeddedResource Include="*.lang" /><Resource Include="Camera.ico" /></ItemGroup>
+</Project>

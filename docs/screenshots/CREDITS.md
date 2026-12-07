@@ -1,0 +1,7 @@
+# Screenshot credits
+
+The screenshots were rendered from the Windows desktop application in English, using light and dark themes. The example camera, dates, archive and storage figures are demonstration data.
+
+The **Capture** and **Playback** screenshots show [*Lake McDonald Sunrise Panorama 4.12.16*](https://www.flickr.com/photos/43288043@N04/26351937072/), photographed by **Jacob W. Frank** for the U.S. National Park Service at Glacier National Park. The original photograph was taken on April 12, 2016. The dates on the app's timeline are part of the demonstration.
+
+[Wikimedia Commons lists this photograph as public domain in the United States](https://commons.wikimedia.org/wiki/File:Lake_McDonald_Sunrise_Panorama_4_12_16_%2826351937072%29.jpg). The app displays a scaled copy. The National Park Service has no affiliation with this project.

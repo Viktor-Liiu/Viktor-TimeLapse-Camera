@@ -1,0 +1,59 @@
+hours|h|小时|小時|ч|時間
+mins|min|分钟|分鐘|мин|分
+secs|s|秒|秒|с|秒
+useCam|Include in scheduled capture|启用此摄像头定时拍摄|使用此攝影機定時拍攝|Снимать по расписанию|このカメラで定期撮影
+detect|Detect|检测|偵測|Найти|検出
+probe|Detect resolutions|检测可用分辨率|偵測可用解析度|Найти разрешения|解像度を検出
+pending|Refresh after capturing|拍照后刷新|拍照後重新整理|Обновите после съёмки|撮影後に更新
+custom|Custom|自定义|自訂|Другой|カスタム
+mirror|Flip horizontally|水平镜像|水平翻轉|Отразить по горизонтали|左右反転
+flip|Flip vertically|垂直翻转|垂直翻轉|Отразить по вертикали|上下反転
+apply|Save changes|保存更改|儲存變更|Сохранить|変更を保存
+applied|Changes saved|更改已保存|已儲存變更|Изменения сохранены|変更を保存しました
+invalid|Use an interval of 2–86,400 whole seconds, JPEG quality of 1–100 and a change threshold of 0–100%. Enter times as HH:mm and select at least one weekday.|间隔须为 2 至 86,400 的整数秒，JPEG 画质须为 1 至 100，变化阈值须为 0 至 100%。请按 HH:mm 输入时间，并选择至少一天。|間隔須為 2 至 86,400 的整數秒，JPEG 畫質須為 1 至 100，變化門檻須為 0 至 100%。請以 HH:mm 輸入時間，並至少選取一天。|Интервал от 2 до 86 400 целых секунд, качество JPEG от 1 до 100, порог изменения от 0 до 100 %. Введите время в формате ЧЧ:ММ и выберите хотя бы один день недели.|間隔は 2～86,400 の整数秒、JPEG 画質は 1～100、変化のしきい値は 0～100% で指定してください。時刻は HH:mm で入力し、曜日を 1 つ以上選んでください。
+mode|Camera access|摄像头工作模式|攝影機運作模式|Режим камеры|カメラの接続方法
+meeting|Automatic keeps the camera open for intervals under 30 seconds. When another app is detected using a camera, capture pauses on all cameras. Simultaneous starts can still conflict.|自动模式在间隔小于 30 秒时持续开启摄像头。检测到其他应用使用摄像头后，本软件会暂停所有摄像头的拍摄。同时启动时仍可能冲突。|自動模式在間隔小於 30 秒時保持攝影機開啟。偵測到其他應用程式使用攝影機時，會暫停所有攝影機的拍攝。同時啟動仍可能發生衝突。|В авторежиме при интервале менее 30 секунд камера остаётся включённой. Если другое приложение использует камеру, съёмка на всех камерах приостанавливается. При одновременном запуске возможен конфликт.|自動モードでは間隔が 30 秒未満のときに接続を維持します。他のアプリによるカメラの使用を検出すると、すべてのカメラで撮影を一時停止します。同時に起動すると競合することがあります。
+schedule|Capture schedule|拍摄计划|拍攝排程|Расписание съёмки|撮影スケジュール
+every|Interval|拍摄间隔|拍攝間隔|Интервал|撮影間隔
+customTime|Seconds (2–86,400)|秒数（2–86,400）|秒數（2–86,400）|Секунды (2–86 400)|秒数（2～86,400）
+from|Start (HH:mm)|开始（HH:mm）|開始（HH:mm）|С (ЧЧ:ММ)|開始（HH:mm）
+until|End (HH:mm)|结束（HH:mm）|結束（HH:mm）|До (ЧЧ:ММ)|終了（HH:mm）
+overnight|Set matching times for all-day capture. An overnight session belongs to the day it starts.|起止时间相同表示全天拍摄。跨午夜的拍摄按开始当天的计划执行。|起訖時間相同表示全天拍攝。跨午夜的拍攝依開始當天的排程執行。|Для круглосуточной съёмки укажите одинаковое время начала и конца. Ночная съёмка относится ко дню её начала.|開始と終了を同じ時刻にすると終日撮影します。日付をまたぐ場合は開始日の曜日が適用されます。
+image|Image settings|图像设置|影像設定|Изображение|画像設定
+quality|JPEG quality (1–100)|JPEG 画质（1–100）|JPEG 畫質（1–100）|Качество JPEG (1–100)|JPEG 画質（1～100）
+rotate|Rotation|旋转角度|旋轉角度|Поворот|回転
+difference|Change threshold (%)|画面变化阈值（%）|畫面變化門檻（%）|Порог изменения (%)|変化のしきい値（%）
+detection|Skip scheduled photos when the average grayscale difference from the last saved photo is below this percentage. Set to 0 to save every photo.|与上一张已保存照片相比，若平均灰度差百分比低于阈值，则跳过本次定时拍摄。设为 0 可保存每张照片。|與上一張已儲存的相片相比，若平均灰階差異百分比低於門檻，就略過本次定時拍攝。設為 0 可儲存每張相片。|Если средняя разница яркости с последним сохранённым снимком ниже этого процента, кадр по расписанию пропускается. При 0 сохраняются все кадры.|前回保存した写真と比べてグレースケールの平均差がこの割合を下回ると、定期撮影の写真を保存しません。0 ですべての写真を保存します。
+clean|Automatically delete old photos|自动删除旧照片|自動刪除舊相片|Автоматически удалять старые снимки|古い写真を自動削除
+browse|Browse…|浏览…|瀏覽…|Обзор…|参照…
+wait|Wait for the current operation to finish, then try again.|请等待当前操作完成后再试。|請等候目前的作業完成後再試。|Дождитесь завершения текущей операции и повторите попытку.|現在の処理が完了してから、もう一度お試しください。
+badDisk|Choose an absolute folder path. Enter 0–36,500 whole days and nonnegative storage sizes below 10,000,000 GB.|请指定完整目录路径。保留天数须为 0 至 36,500 的整数，存储容量须大于或等于 0 且小于 10,000,000 GB。|請指定完整資料夾路徑。保留天數須為 0 至 36,500 的整數，儲存容量須大於或等於 0 且小於 10,000,000 GB。|Укажите полный путь к папке, целое число дней от 0 до 36 500 и объёмы от 0 до 10 000 000 ГБ, не включая верхнюю границу.|フォルダーの絶対パスを指定してください。保持日数は 0～36,500 の整数、容量は 0 以上 10,000,000 GB 未満で入力してください。
+confirmClean|This can permanently delete this app’s oldest JPEG photos in the selected folder as soon as you save. Apply the age and size limits?|保存后可能立即永久删除所选目录中本软件拍摄的最早一批 JPEG 照片。要应用这些保留天数和容量限制吗？|儲存後可能立即永久刪除所選資料夾中本程式拍攝的最早一批 JPEG 相片。要套用保留天數與容量限制嗎？|После сохранения старые снимки JPEG этого приложения в выбранной папке могут быть сразу удалены без возможности восстановления. Применить ограничения по сроку и объёму?|保存すると、選択したフォルダー内にある本アプリの古い JPEG 写真が直ちに削除され、復元できなくなる場合があります。保持日数と容量の制限を適用しますか？
+monthly|30 capture days|30 个拍摄日|30 個拍攝日|За 30 дней съёмки|撮影日 30 日分
+rough|Rough estimate|初步估算|初步估算|Примерная оценка|概算
+measured|Measured average|实测平均值|實測平均值|Измеренное среднее|実測平均
+perImage|photo|张|張|снимок|枚
+awaitScan|Waiting for storage scan|等待扫描存储目录|等候掃描儲存資料夾|Ожидание проверки папки|保存先のスキャン待ち
+combined|Enabled cameras · weekly average|已启用摄像头合计 · 按周平均|已啟用攝影機合計 · 每週平均|Все активные камеры · в среднем за неделю|有効なカメラの合計・週間平均
+day|day|天|天|день|日
+remaining|days remaining|天可用|天可用|дн. до заполнения|日分の空き
+forecast|Storage by interval|不同拍摄间隔的空间估算|各拍攝間隔的用量估算|Расход по интервалам|撮影間隔ごとの推定容量
+estimateNote|The table assumes every scheduled photo is saved. Estimates use resolution and JPEG quality until samples are available, then average up to 30 recent JPEGs. The combined daily rate accounts for each enabled camera’s weekdays.|表格假设每次定时拍摄均保存照片。先根据分辨率和 JPEG 画质粗估，拍照后改用最近最多 30 张编码图像的平均大小。所有启用摄像头的日均用量按各自每周拍摄天数折算。|表格假設每次定時拍攝都儲存相片。先依解析度與 JPEG 畫質粗估，拍照後改用最近最多 30 張編碼影像的平均大小。已啟用攝影機的日均用量會計入各自每週的拍攝天數。|Таблица предполагает сохранение всех кадров по расписанию. Сначала учитываются разрешение и качество JPEG, затем средний размер последних 30 снимков или меньшего числа доступных образцов. Общая оценка учитывает дни съёмки каждой активной камеры.|表は定期撮影の写真をすべて保存する前提です。最初は解像度と JPEG 画質から概算し、撮影後は直近最大 30 枚の JPEG の平均サイズを使います。全体の日平均には各カメラの撮影曜日を反映します。
+retention|Storage limits|存储限制|儲存限制|Ограничения хранения|保存容量の制限
+keep|Days to keep|保留天数|保留天數|Срок хранения в днях|保持日数
+cap|Photo limit (GB)|照片容量上限（GB）|相片容量上限（GB）|Лимит снимков (ГБ)|写真の上限（GB）
+reserve|Keep free (GB)|预留空间（GB）|保留空間（GB）|Оставлять свободно (ГБ)|確保する空き容量（GB）
+diskNote|When enabled, cleanup deletes only this app’s JPEGs, oldest first. Set days to 0 to disable expiry or the photo limit to 0 for unlimited space. Saving pauses at the free-space reserve. Changing folders leaves existing files in place.|启用自动清理后，软件只会删除自己拍摄的 JPEG 照片，从最早的开始。保留天数为 0 表示不按日期清理，容量上限为 0 表示不限容量。可用空间降至预留值时会暂停保存。更改目录不会移动已有文件。|啟用自動清理後，只會從最早的相片開始刪除本程式的 JPEG 檔案。保留天數為 0 表示不依日期清理，容量上限為 0 表示不限容量。可用空間降至保留值時會暫停儲存。變更資料夾不會移動現有檔案。|При включённой автоочистке удаляются только JPEG этого приложения, начиная с самых старых. 0 дней отключает удаление по сроку, 0 ГБ снимает лимит. При достижении резерва запись приостанавливается. При смене папки файлы остаются на месте.|自動削除を有効にすると、本アプリの JPEG のみを古い順に削除します。保持日数 0 で期限なし、容量上限 0 で無制限になります。空き容量が確保値まで減ると保存を一時停止します。保存先を変えても既存のファイルは移動しません。
+noLog|No capture activity yet.|暂无拍摄日志。|尚無拍攝記錄。|Записей пока нет.|撮影ログはまだありません。
+system|Use Windows setting|跟随 Windows|跟隨 Windows|Как в Windows|Windows に合わせる
+light|Light|浅色|淺色|Светлая|ライト
+dark|Dark|深色|深色|Тёмная|ダーク
+startup|Start in the system tray when I sign in to Windows|登录 Windows 时自动启动并最小化到系统托盘|登入 Windows 時自動啟動並縮小至系統匣|Запускать в трее при входе в Windows|Windows サインイン時にタスクトレイで起動
+awake|Keep the computer awake during scheduled capture|在定时拍摄时段内阻止电脑自动睡眠|在定時拍攝時段內防止電腦自動睡眠|Не переходить в спящий режим во время съёмки по расписанию|定期撮影中はパソコンの自動スリープを防ぐ
+appearance|Appearance|外观|外觀|Оформление|外観
+language|Language|界面语言|介面語言|Язык|表示言語
+theme|Theme|主题|佈景主題|Тема|テーマ
+background|Background operation|后台运行|背景執行|Фоновая работа|バックグラウンド動作
+trayNote|The sign-in setting takes effect the first time you select Start or Capture now. On launch, the app restores the previous running or paused state. Closing the window keeps the app in the tray.|首次点击“开始拍摄”或“立即拍照”时，登录启动设置生效。软件启动时会恢复上次的拍摄或暂停状态。关闭窗口后，软件会留在系统托盘。|首次按下「開始拍攝」或「立即拍照」時，登入啟動設定生效。程式啟動時會恢復上次的拍攝或暫停狀態。關閉視窗後，程式會留在系統匣。|Настройка автозапуска вступает в силу после первого нажатия «Начать» или «Сделать снимок». При запуске восстанавливается прежний режим съёмки или паузы. При закрытии окна приложение остаётся в трее.|サインイン時の起動設定は、初めて「撮影開始」または「今すぐ撮影」を選ぶと有効になります。次回起動時には前回の撮影中または一時停止の状態に戻ります。ウィンドウを閉じてもアプリはタスクトレイに残ります。
+privacy|Photos and videos stay in your chosen folder. The app does not upload media or record audio. Update checks contact GitHub and include the app version.|照片和视频保存在你选择的目录中。软件不上传影像，也不录音。检查更新时会连接 GitHub 并发送软件版本号。|相片與影片儲存在你選擇的資料夾。程式不上傳影像，也不錄音。檢查更新時會連線到 GitHub 並傳送程式版本號。|Фото и видео сохраняются в выбранной папке. Приложение не отправляет их в сеть и не записывает звук. При проверке обновлений GitHub получает номер версии программы.|写真と動画は指定したフォルダーに保存されます。画像のアップロードや録音は行いません。更新の確認時に GitHub に接続し、アプリのバージョンを送信します。
+notices|Third-party notices|第三方软件声明|第三方軟體聲明|Лицензии компонентов|サードパーティーのライセンス
