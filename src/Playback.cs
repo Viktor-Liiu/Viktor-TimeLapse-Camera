@@ -19,7 +19,7 @@ using static Viktor.UI;
 
 namespace Viktor;
 
-public sealed class PlaybackPage : Grid
+public sealed partial class PlaybackPage : Grid
 {
     readonly Action<DateTime, DateTime, string> export;
     readonly ComboBox cameras = new(), speed = new();
@@ -57,7 +57,7 @@ public sealed class PlaybackPage : Grid
         RowDefinitions.Add(new());
         var heading = new DockPanel { Margin = new Thickness(0, 0, 0, 16) };
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
-        actions.Children.Add(Icon("\uE72C", "pb.refresh", Refresh));
+        actions.Children.Add(Icon("\uE72C", "pb.refresh", () => Refresh(true)));
         save = Btn(T("pb.copy"), SaveCopy);
         save.Margin = new Thickness(8, 0, 8, 0);
         actions.Children.Add(save);
@@ -67,7 +67,7 @@ public sealed class PlaybackPage : Grid
         heading.Children.Add(actions);
         heading.Children.Add(Text(T("pb.title"), 28, true));
         Children.Add(heading);
-        body.ColumnDefinitions.Add(new() { Width = new GridLength(252) });
+        body.ColumnDefinitions.Add(new() { Width = new GridLength(233) });
         body.ColumnDefinitions.Add(new() { Width = new GridLength(14) });
         body.ColumnDefinitions.Add(new());
         body.MinHeight = 446;
@@ -76,11 +76,11 @@ public sealed class PlaybackPage : Grid
         nav.Children.Add(Text(T("pb.camera"), 13, true));
         cameras.Margin = new Thickness(0, 7, 0, 11);
         cameras.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        cameras.SelectionChanged += (_, _) => { if (!syncing) LoadDay(); };
+        cameras.SelectionChanged += (_, _) => { if (!syncing) { ChangeCamera(); } };
         nav.Children.Add(cameras);
         var months = new DockPanel();
-        var back = Icon("\uE76B", "pb.lastmonth", () => { month = month.AddMonths(-1); DrawMonth(); });
-        var forward = Icon("\uE76C", "pb.nextmonth", () => { month = month.AddMonths(1); DrawMonth(); });
+        var back = Icon("\uE76B", "pb.lastmonth", () => { month = month.AddMonths(-1); ReloadMonth(); });
+        var forward = Icon("\uE76C", "pb.nextmonth", () => { month = month.AddMonths(1); ReloadMonth(); });
         DockPanel.SetDock(back, Dock.Left);
         DockPanel.SetDock(forward, Dock.Right);
         months.Children.Add(back);
@@ -90,13 +90,9 @@ public sealed class PlaybackPage : Grid
         months.Children.Add(monthLabel);
         nav.Children.Add(months);
         dates.Margin = new Thickness(0, 4, 0, 6);
-        dates.Height = 189;
+        dates.Height = 182;
         nav.Children.Add(dates);
-        var legend = new DockPanel();
-        var dot = new Ellipse { Width = 6, Height = 6, Fill = BrushOf("Accent"), Margin = new Thickness(7, 0, 7, 0) };
-        legend.Children.Add(dot);
-        legend.Children.Add(Text(T("pb.available"), 12, false, "Muted"));
-        nav.Children.Add(legend);
+        nav.Children.Add(CalendarTools());
         var side = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(nav, Dock.Top);
         side.Children.Add(nav);
@@ -117,11 +113,11 @@ public sealed class PlaybackPage : Grid
         selectedDay.Children.Add(dayNavigation);
         DockPanel.SetDock(selectedDay, Dock.Bottom);
         side.Children.Add(selectedDay);
-        var navCard = Card(side, 14);
+        var navCard = Card(new ScrollViewer { Content = side, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalContentAlignment = VerticalAlignment.Stretch }, 12);
         navCard.Margin = new Thickness(0);
         body.Children.Add(navCard);
         player.RowDefinitions.Add(new());
-        for (int i = 0; i < 3; i++) player.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        for (int i = 0; i < 4; i++) player.RowDefinitions.Add(new() { Height = GridLength.Auto });
         var playerCard = Card(player, 14);
         playerCard.Margin = new Thickness(0);
         Add(body, playerCard, 0, 2);
@@ -129,6 +125,7 @@ public sealed class PlaybackPage : Grid
         SetupStage();
 
         var track = new StackPanel { Margin = new Thickness(0, 14, 0, 10) };
+        track.Children.Add(TimelineTools());
         var rail = new Grid();
         coverage.Margin = new Thickness(6, 0, 6, 0);
         coverage.SizeChanged += (_, _) => DrawTrack();
@@ -162,12 +159,15 @@ public sealed class PlaybackPage : Grid
         scrubber.PreviewMouseLeftButtonDown += (_, e) =>
         {
             Pause();
+            HideHover();
             scrubbing = true;
             scrubber.CaptureMouse();
             MoveTo(e.GetPosition(scrubber).X);
             e.Handled = true;
         };
-        scrubber.PreviewMouseMove += (_, e) => { if (scrubbing) MoveTo(e.GetPosition(scrubber).X); };
+        scrubber.PreviewMouseMove += (_, e) => { double x = e.GetPosition(scrubber).X; if (scrubbing) MoveTo(x); else HoverAt(x); };
+        scrubber.MouseLeave += (_, _) => HideHover();
+        scrubber.PreviewMouseWheel += (_, e) => { TimelineWheel(e); };
         scrubber.PreviewMouseLeftButtonUp += (_, e) => { scrubber.ReleaseMouseCapture(); e.Handled = true; };
         scrubber.LostMouseCapture += (_, _) => EndScrubbing();
         AutomationProperties.SetName(scrubber, T("pb.title"));
@@ -178,6 +178,7 @@ public sealed class PlaybackPage : Grid
         for (int i = 0; i <= 4; i++)
         {
             var tick = Text($"{6 * i:00}:00", 11, false, "Muted");
+            tickLabels.Add(tick);
             tick.HorizontalAlignment = i == 0 ? HorizontalAlignment.Left : i == 4 ? HorizontalAlignment.Right : HorizontalAlignment.Center;
             SetColumnSpan(tick, i == 0 || i == 4 ? 1 : 2);
             Add(ticks, tick, 0, Math.Max(0, i * 2 - 1));
@@ -200,7 +201,7 @@ public sealed class PlaybackPage : Grid
         speed.ItemsSource = rates.Select(r => r + " fps").ToList();
         speed.SelectedIndex = 2;
         speed.ToolTip = T("pb.speed");
-        speed.SelectionChanged += (_, _) => timer.Interval = TimeSpan.FromSeconds(1.0 / rates[Math.Max(0, speed.SelectedIndex)]);
+        speed.SelectionChanged += (_, _) => SetPlayInterval();
         DockPanel.SetDock(speed, Dock.Right);
         controls.Children.Add(speed);
         clockLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -218,6 +219,7 @@ public sealed class PlaybackPage : Grid
         clockLabel.LostKeyboardFocus += (_, _) => { if (shots.Count > 0) clockLabel.Text = shots[index].Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture); };
         controls.Children.Add(clockLabel);
         Add(player, controls, 2);
+        Add(player, AnalysisTools(), 3);
         var range = new Grid { Margin = new Thickness(0, 13, 0, 0) };
         range.ColumnDefinitions.Add(new());
         range.ColumnDefinitions.Add(new());
@@ -231,13 +233,13 @@ public sealed class PlaybackPage : Grid
         range.Children.Add(markIn);
         Add(range, markOut, 0, 1);
         Add(range, clearMarks, 0, 2);
-        Add(player, range, 3);
+        Add(player, range, 4);
         timer.Tick += (_, _) =>
         {
             if (decoding) return;
-            if (index + 1 >= shots.Count) Pause();
-            else Display(index + 1);
+            AdvancePlayback();
         };
+        ConfigureComparison();
         PreviewKeyDown += OnKey;
         DrawMonth();
         ResetMarks();
@@ -373,7 +375,8 @@ public sealed class PlaybackPage : Grid
     void OnKey(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && fullScreen != null) { ToggleFullScreen(); e.Handled = true; return; }
-        if (e.OriginalSource is ComboBox or TextBox || cameras.IsKeyboardFocusWithin || speed.IsKeyboardFocusWithin) return;
+        if (e.OriginalSource is ComboBox or TextBox || cameras.IsKeyboardFocusWithin || speed.IsKeyboardFocusWithin || metric.IsKeyboardFocusWithin || playMode.IsKeyboardFocusWithin) return;
+        if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key is Key.Left or Key.Right) { JumpChange(e.Key == Key.Right ? 1 : -1); e.Handled = true; return; }
         if (e.Key == Key.Space && e.OriginalSource is not Button) TogglePlay();
         else if (e.Key == Key.Right) Step(1);
         else if (e.Key == Key.Left) Step(-1);
@@ -383,7 +386,7 @@ public sealed class PlaybackPage : Grid
     }
 
     string KeyFilter => cameras.SelectedIndex >= 0 && cameras.SelectedIndex < keys.Count ? keys[cameras.SelectedIndex] : "";
-    public async void Refresh()
+    public async void Refresh(bool rescan=false)
     {
         int ticket = ++refreshId;
         stopped = false;
@@ -404,12 +407,13 @@ public sealed class PlaybackPage : Grid
         var previousRequest = requestId;
         try
         {
-            var found = await Task.Run(() => Hub.Days());
+            var found = await CalendarDaysAsync(Hub.Root, KeyFilter, rescan);
             if (ticket != refreshId) return;
             days = found.Select(d => d.Date).ToHashSet();
             if (previousRequest != requestId) { DrawMonth(); return; }
             if (root != Hub.Root)
             {
+                ClearComparison();
                 root = Hub.Root;
                 day = days.Count != 0 ? days.Max() : DateTime.Today;
             }
@@ -419,6 +423,8 @@ public sealed class PlaybackPage : Grid
     }
     public void Stop()
     {
+        EndAnalysis();
+        ClearComparison();
         stopped = true;
         refreshId++;
         requestId++;
@@ -431,7 +437,7 @@ public sealed class PlaybackPage : Grid
     {
         day = value.Date;
         month = new(day.Year, day.Month, 1);
-        DrawMonth();
+        ReloadMonth();
         LoadDay();
     }
     void DrawMonth()
@@ -462,16 +468,18 @@ public sealed class PlaybackPage : Grid
             grid.Children.Add(number);
             if (available) grid.Children.Add(new Ellipse { Fill = selected ? Brushes.White : BrushOf("Accent"), Height = 3, Width = 3,
                 VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) });
-            var cell = new Border { Background = selected ? BrushOf("Fill") : Brushes.Transparent, Child = grid,
-                Margin = new Thickness(1), CornerRadius = new CornerRadius(6), Cursor = Cursors.Hand, ToolTip = d.ToString("D", culture),
+            var baseFill = CalendarFill(d, selected);
+            if (!selected && CalendarLevel(d) >= 3) number.Foreground = Brushes.White;
+            var cell = new Border { Background = baseFill, Child = grid,
+                Margin = new Thickness(1), CornerRadius = new CornerRadius(6), Cursor = Cursors.Hand, ToolTip = CalendarTip(d),
                 BorderBrush = d == DateTime.Today ? BrushOf("Accent") : Brushes.Transparent, BorderThickness = new Thickness(1), Focusable = true };
             AutomationProperties.SetName(cell, d.ToString("D", culture));
             cell.MouseLeftButtonDown += (_, _) => PickDay(d);
             cell.KeyDown += (_, e) => { if (e.Key == Key.Enter) PickDay(d); };
             if (!selected)
             {
-                cell.MouseEnter += (_, _) => cell.Background = BrushOf("Soft");
-                cell.MouseLeave += (_, _) => cell.Background = Brushes.Transparent;
+                cell.MouseEnter += (_, _) => cell.BorderBrush = BrushOf("Accent");
+                cell.MouseLeave += (_, _) => cell.BorderBrush = d == DateTime.Today ? BrushOf("Accent") : Brushes.Transparent;
             }
             dates.Children.Add(cell);
         }
@@ -482,6 +490,7 @@ public sealed class PlaybackPage : Grid
         frameId++;
         Pause();
         SetAvailable(false);
+        ResetDayAnalysis();
         shots = new();
         index = 0;
         picture.Source = null;
@@ -496,9 +505,11 @@ public sealed class PlaybackPage : Grid
         var key = KeyFilter;
         try
         {
-            var found = await Task.Run(() => Hub.Photos(start, start.AddDays(1).AddTicks(-1), key));
+            var points = await DayPointsAsync(Hub.Root, start, key, dayWork!.Token);
             if (ticket != requestId || stopped) return;
-            shots = found;
+            shots = points.Select(p => p.Shot).ToList();
+            ApplyPoints(points);
+            if (points.Any(p => !p.Score.HasValue)) AnalyzeDayAsync(ticket, start, key, dayWork!.Token);
             countLabel.Text = T("pb.total") + "  " + shots.Count.ToString("N0", culture);
             SetAvailable(shots.Count > 0);
             DrawTrack();
@@ -516,6 +527,7 @@ public sealed class PlaybackPage : Grid
     }
     void SetAvailable(bool enabled)
     {
+        SyncActions(enabled);
         ((Border)info.Parent).Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
         play.IsEnabled = previous.IsEnabled = next.IsEnabled = speed.IsEnabled = scrubber.IsEnabled = clockLabel.IsEnabled =
             save.IsEnabled = makeMovie.IsEnabled = markIn.IsEnabled = markOut.IsEnabled = enabled;
@@ -535,6 +547,7 @@ public sealed class PlaybackPage : Grid
         play.Content = "\uE769";
         play.ToolTip = T("pb.pause");
         AutomationProperties.SetName(play, T("pb.pause"));
+        SetPlayInterval();
         timer.Start();
     }
     void Step(int direction)
@@ -558,7 +571,7 @@ public sealed class PlaybackPage : Grid
         if (lo != index) Display(lo);
         else SyncPosition(shots[index].Time.TimeOfDay.TotalSeconds);
     }
-    void MoveTo(double x) => scrubber.Value = 86400 * Math.Clamp((x - 6) / Math.Max(1, scrubber.ActualWidth - 12), 0, 1);
+    void MoveTo(double x) => scrubber.Value = AxisAt(x);
     void EndScrubbing()
     {
         scrubbing = false;
@@ -568,6 +581,7 @@ public sealed class PlaybackPage : Grid
     {
         if (scrubbing) return;
         syncing = true;
+        FollowTime(seconds);
         scrubber.Value = seconds;
         syncing = false;
     }
@@ -577,9 +591,11 @@ public sealed class PlaybackPage : Grid
         previous.IsEnabled = index != 0;
         next.IsEnabled = index + 1 < shots.Count;
         var shot = shots[index];
+        SyncActions(true);
+        SetPlayInterval();
         SyncPosition(shot.Time.TimeOfDay.TotalSeconds);
         clockLabel.Text = shot.Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        info.Text = shot.Time.ToString("yyyy-MM-dd  HH:mm:ss", CultureInfo.InvariantCulture) + "   ·   " +
+        info.Text = (pinned == null ? "" : "B  ") + shot.Time.ToString("yyyy-MM-dd  HH:mm:ss", CultureInfo.InvariantCulture) + "   ·   " +
             (Hub.Cameras.FirstOrDefault(c => c.Key == shot.CameraKey)?.Name ?? shot.CameraKey);
         countLabel.Text = T("pb.total") + $"  {index + 1:N0} / {shots.Count:N0}";
         RequestFrame();
@@ -599,7 +615,7 @@ public sealed class PlaybackPage : Grid
                 int width = (int)Math.Clamp(stage.ActualWidth * VisualTreeHelper.GetDpi(stage).DpiScaleX * scale.ScaleX, 960, 5120);
                 try
                 {
-                    var frame = await Task.Run(() => Decode(path, width));
+                    var frame = await DecodeAsync(path, width, dayWork?.Token ?? default);
                     if (current != frameId) continue;
                     picture.Source = frame;
                     message.Text = "";
@@ -615,43 +631,14 @@ public sealed class PlaybackPage : Grid
         }
         finally { decoding = false; }
     }
-    static BitmapSource Decode(string path, int width)
-    {
-        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-        image.StreamSource = file;
-        image.DecodePixelWidth = width;
-        image.EndInit();
-        image.Freeze();
-        return image;
-    }
+    // Network archives can stall on opening or reading a JPEG. Complete that I/O
+    // on the pool before submitting the short WPF codec operation to its STA.
+    static Task<BitmapSource> DecodeAsync(string path, int width, System.Threading.CancellationToken token) =>
+        FrameProcessing.DecodeAsync(path, width, token);
 
     void DrawTrack()
     {
-        coverage.Children.Clear();
-        int w = (int)coverage.ActualWidth;
-        if (w < 1 || shots.Count == 0) return;
-        void Strip(double x, double length, double opacity, double top, double h)
-        {
-            var strip = new Rectangle { Width = Math.Max(1, length), Height = h, Fill = BrushOf("Accent"), Opacity = opacity };
-            Canvas.SetLeft(strip, x);
-            Canvas.SetTop(strip, top);
-            coverage.Children.Add(strip);
-        }
-        if (setStart || setEnd) Strip(w * marks[0].TotalDays, w * (marks[1] - marks[0]).TotalDays, .2, 0, 16);
-        // Bound visual complexity to the width of the track, even for a full day of captures.
-        int start = -1, end = -1;
-        foreach (var shot in shots)
-        {
-            int x = (int)(shot.Time.TimeOfDay.TotalDays * w);
-            if (start < 0) start = x;
-            else if (x > end + 2) { Strip(start, end - start + 2, .62, 3, 10); start = x; }
-            end = x;
-        }
-        if (start >= 0) Strip(start, end - start + 2, .62, 3, 10);
+        PaintTimeline();
     }
     void Mark(int which)
     {

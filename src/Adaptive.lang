@@ -1,0 +1,36 @@
+ad.title|Adaptive capture interval|自适应拍摄间隔|自適應拍攝間隔|Адаптивный интервал съёмки|可変撮影間隔
+ad.enabled|Enable for this camera|为此摄像头启用|為此攝影機啟用|Включить для этой камеры|このカメラで有効
+ad.continuous|Continuously check for motion|持续检查画面变化|持續檢查畫面變化|Постоянно отслеживать изменения|変化を継続的に確認
+ad.profile|Interval preset|间隔预设|間隔預設|Профиль интервалов|間隔プリセット
+ad.space|Save space|节省空间|節省空間|Экономия места|容量優先
+ad.balanced|Balanced|均衡|平衡|Сбалансированный|バランス
+ad.detail|Prioritize detail|细节优先|細節優先|Больше деталей|詳細優先
+ad.min|Minimum (s)|最短（秒）|最短（秒）|Минимум (с)|最短（秒）
+ad.max|Maximum (s)|最长（秒）|最長（秒）|Максимум (с)|最長（秒）
+ad.hint|The interval shortens with motion and grows during quiet periods. Continuous checks keep the camera open for small previews every second. Otherwise it opens at each scheduled check and releases between checks.|画面变化时缩短间隔，平静时逐步延长。持续检查会保持摄像头开启，每秒分析小尺寸预览；关闭持续检查时，仅在到期检查时开启摄像头。|畫面變化時縮短間隔，平靜時逐步延長。持續檢查會保持攝影機開啟，每秒分析小尺寸預覽；關閉時僅在到期檢查時開啟攝影機。|При движении интервал сокращается, в покое увеличивается. При постоянном наблюдении камера остаётся открытой, каждую секунду анализируется уменьшенный кадр. Иначе камера открывается только для очередной проверки.|動きがあると間隔が短くなり、静かな状態では徐々に長くなります。継続チェックではカメラを開いたまま毎秒縮小画像を解析します。オフでは確認時だけカメラを開きます。
+ad.health|Camera health|摄像头健康状态|攝影機健康狀態|Состояние камеры|カメラの状態
+ad.healthOn|Check image quality|检测画面异常|檢查畫面異常|Проверять изображение|映像の異常を確認
+ad.level|Dark level (1–64)|暗度阈值（1–64）|暗度閾值（1–64）|Порог темноты (1–64)|暗さのしきい値（1–64）
+ad.darkSec|Dark warning after (s)|持续过暗提醒（秒）|持續過暗提醒（秒）|Темнота дольше (с)|暗い状態の警告（秒）
+ad.frozenSec|Frozen warning after (s)|持续冻结提醒（秒）|持續凍結提醒（秒）|Одинаковые кадры дольше (с)|静止状態の警告（秒）
+ad.healthHint|Warnings require several consecutive dark or identical frames. A still subject or a night scene can also trigger a warning.|仅在连续多帧过暗或完全相同时提醒。静止场景和夜景也可能触发。|僅在連續多幀過暗或完全相同時提醒。靜止場景和夜景也可能觸發。|Предупреждение появляется после серии тёмных или одинаковых кадров. Ночь или неподвижный объект тоже могут вызвать его.|暗い画像や同一画像が続いたときに警告します。夜景や動かない被写体でも警告が出る場合があります。
+ad.dark|Image is consistently dark|画面持续过暗|畫面持續過暗|Изображение слишком тёмное|暗い映像が続いています
+ad.frozen|Possible frozen image|画面可能冻结|畫面可能凍結|Возможно, изображение зависло|映像が停止している可能性があります
+ad.offline|Camera unavailable · retrying|摄像头不可用，正在重试|攝影機無法使用，正在重試|Камера недоступна · повтор подключения|カメラに再接続しています
+ad.recovered|Camera reconnected|摄像头已恢复连接|攝影機已恢復連線|Связь с камерой восстановлена|カメラに再接続しました
+ad.retry|Reset and retry|重置并重试|重設並重試|Сбросить и повторить|リセットして再試行
+ad.scenes|Scene presets|场景预设|場景預設|Профили сцен|シーンプリセット
+ad.sun|Sunrise / sunset|日出日落|日出日落|Рассвет и закат|日の出・日没
+ad.plants|Plants|植物生长|植物生長|Рост растений|植物の成長
+ad.art|Art and crafts|艺术与手工|藝術與手作|Творчество и рукоделие|美術・工作
+ad.sky|Sky and clouds|天空云层|天空雲層|Небо и облака|空・雲
+ad.build|Construction|工程进度|工程進度|Строительство|工事の進捗
+ad.print|3D printing|3D 打印|3D 列印|3D-печать|3Dプリント
+ad.load|Use preset|载入预设|載入預設|Применить профиль|読み込む
+ad.remove|Remove custom|移除自定义预设|移除自訂預設|Удалить свой профиль|カスタムを削除
+ad.name|Custom preset name|自定义预设名称|自訂預設名稱|Имя нового профиля|カスタム名
+ad.save|Save to presets|加入预设|加入預設|Добавить профиль|プリセットに追加
+ad.applyHint|Select Save changes to keep these settings.|选择“保存更改”以保留这些设置。|選擇「儲存變更」以保留這些設定。|Чтобы сохранить настройки, нажмите «Сохранить».|設定を反映するには「変更を保存」を選択してください。
+ad.unique|Enter a new preset name.|请输入尚未使用的预设名称。|請輸入尚未使用的預設名稱。|Введите новое имя профиля.|新しいプリセット名を入力してください。
+ad.mine|Select a custom preset to remove.|请选择要移除的自定义预设。|請選擇要移除的自訂預設。|Выберите свой профиль для удаления.|削除するカスタムプリセットを選んでください。
+ad.invalid|Intervals must be 2–86400 s and the maximum must cover the minimum. Use a dark level of 1–64, a dark duration of 5–86400 s and a frozen duration of 10–86400 s.|间隔须为 2–86400 秒，最长须大于等于最短。暗度阈值为 1–64，过暗时长为 5–86400 秒，冻结时长为 10–86400 秒。|間隔須為 2–86400 秒，最長須大於或等於最短。暗度閾值為 1–64，過暗時長為 5–86400 秒，凍結時長為 10–86400 秒。|Интервалы: 2–86400 с, максимум не меньше минимума. Порог темноты: 1–64, время темноты: 5–86400 с, неподвижности: 10–86400 с.|間隔は2～86400秒で、最長を最短以上にしてください。暗さは1～64、暗い状態は5～86400秒、静止状態は10～86400秒です。

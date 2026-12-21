@@ -19,21 +19,22 @@ internal enum CaptureChoice { Save, Skip, Periodic }
 internal sealed class CapturePolicy
 {
     readonly SmartOptions options;
-    readonly SmartDetector? detector;
+    readonly SmartDetector detector;
     DateTime? savedSlot;
+    public DateTime? PeriodicDeadline => options.Enabled && options.ForceMinutes>0 ? savedSlot?.AddMinutes(Math.Min(10080,options.ForceMinutes)) : null;
     public SmartResult? Latest {get;private set;}
 
     public CapturePolicy(SmartOptions options)
     {
         this.options=options.Copy();
-        if (options.Enabled) detector=new SmartDetector(this.options);
+        detector=new SmartDetector(this.options.Enabled ? this.options : new SmartOptions());
     }
 
     public CaptureChoice Evaluate(BitmapSource frame, DateTime slot, bool manual)
     {
-        if (detector==null) return CaptureChoice.Save;
         var comparison=detector.Compare(frame);
         Latest=savedSlot==null ? null : comparison;
+        if (!options.Enabled) return CaptureChoice.Save;
         // With no usable detection area, preserve the photo instead of silently dropping it.
         if (manual || savedSlot==null || comparison.ActiveTiles==0 || comparison.Changed) return CaptureChoice.Save;
         // Use the scheduled slot, so a camera warm-up delay cannot defer the periodic photo.
@@ -45,7 +46,7 @@ internal sealed class CapturePolicy
     // Commit only after the new JPEG has been written successfully.
     public void Saved(DateTime slot)
     {
-        detector?.Accept();
+        detector.Accept();
         savedSlot=slot;
     }
 

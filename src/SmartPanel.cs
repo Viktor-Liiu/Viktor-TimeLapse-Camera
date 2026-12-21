@@ -81,6 +81,20 @@ public sealed class SmartPanel : Grid
         extra.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         expand.Content = (show ? "⌃   " : "⌄   ") + T("sm.advanced");
     }
+    internal void SetOptions(SmartOptions value)
+    {
+        draft=value.Copy();
+        enabled.IsChecked=draft.Enabled;
+        sensitivity.SelectedIndex=Math.Clamp(draft.Sensitivity,0,5);
+        denoise.IsChecked=draft.Denoise;
+        lighting.IsChecked=draft.IgnoreLighting;
+        local.IsChecked=draft.Local;
+        int idx=Array.IndexOf(periods,draft.ForceMinutes);
+        period.SelectedIndex=idx>=0 ? idx : periods.Length-1;
+        minutes.Text=Math.Max(1,draft.ForceMinutes).ToString();
+        threshold.Text=draft.CustomThreshold>0 ? draft.CustomThreshold.ToString("0.##") : "";
+        UpdateSummary();
+    }
     void ClearCalibration()
     {
         draft.Calibration = Array.Empty<double>();

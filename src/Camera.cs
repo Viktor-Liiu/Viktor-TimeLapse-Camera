@@ -28,6 +28,9 @@ public sealed class CamSession : IAsyncDisposable
     private readonly SemaphoreSlim state = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     private readonly SemaphoreSlim frames = new(1, 1);
+    private readonly object arrivalGate = new();
+    private TaskCompletionSource<MediaFrameReference>? waitingFrame;
+    private int releaseRequested;
     private long readyAt;
     private bool disposed;
     private volatile string? failure;
@@ -180,6 +183,7 @@ public sealed class CamSession : IAsyncDisposable
                 reader = await capture.CreateFrameReaderAsync(choice.Source, MediaEncodingSubtypes.Bgra8)
                     .AsTask().WaitAsync(TimeSpan.FromSeconds(8));
                 reader.AcquisitionMode = MediaFrameReaderAcquisitionMode.Realtime;
+                reader.FrameArrived += OnFrameArrived;
                 var status = await reader.StartAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
                 if (status != MediaFrameReaderStartStatus.Success)
                     throw new IOException("Camera stream: " + status);
@@ -203,9 +207,44 @@ public sealed class CamSession : IAsyncDisposable
         YieldCamera();
     }
 
-    private void YieldCamera() => _ = Task.Run(async () => await DisposeAsync());
+    private void YieldCamera()
+    {
+        if (Interlocked.Exchange(ref releaseRequested, 1) == 0)
+            _ = Task.Run(async () => await DisposeAsync());
+    }
 
-    public async Task<BitmapSource> FrameAsync(CancellationToken token)
+    private void OnFrameArrived(MediaFrameReader sender, MediaFrameArrivedEventArgs args)
+    {
+        // WinRT can use a fresh callback thread for each notification. Only
+        // transfer ownership of the native frame here. WPF objects belong on
+        // our long-lived image-processing dispatcher.
+        lock (arrivalGate)
+        {
+            var waiter = waitingFrame;
+            if (waiter == null || waiter.Task.IsCompleted) return;
+            try
+            {
+                var frame = sender.TryAcquireLatestFrame();
+                if (frame != null && !waiter.TrySetResult(frame))
+                    frame.Dispose(); // Cancellation won the handoff.
+            }
+            catch (Exception ex) { waiter.TrySetException(ex); }
+        }
+    }
+
+    private async Task<MediaFrameReference> NextFrameAsync(CancellationToken token)
+    {
+        var waiter = new TaskCompletionSource<MediaFrameReference>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = token.Register(() => waiter.TrySetCanceled(token));
+        lock (arrivalGate) waitingFrame = waiter;
+        try { return await waiter.Task.ConfigureAwait(false); }
+        finally { lock (arrivalGate) waitingFrame = null; }
+    }
+
+    public Task<BitmapSource> FrameAsync(CancellationToken token) => FrameAsync(token, false);
+    public Task<BitmapSource> AnalysisFrameAsync(CancellationToken token) => FrameAsync(token, true);
+
+    private async Task<BitmapSource> FrameAsync(CancellationToken token, bool small)
     {
         if (failure != null) throw new IOException(failure);
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
@@ -219,54 +258,109 @@ public sealed class CamSession : IAsyncDisposable
             CheckFree();
             // A frame queued before the current request must not become a new photo.
             using (active.TryAcquireLatestFrame()) { }
-            var next = new TaskCompletionSource<BitmapSource>(TaskCreationOptions.RunContinuationsAsynchronously);
-            void Arrived(MediaFrameReader sender, MediaFrameArrivedEventArgs args)
-            {
-                if (next.Task.IsCompleted || ct.IsCancellationRequested) return;
-                try
-                {
-                    using var frame = sender.TryAcquireLatestFrame();
-                    using var bitmap = frame?.VideoMediaFrame?.SoftwareBitmap;
-                    if (bitmap == null) return;
-                    if (bitmap.PixelWidth != Width || bitmap.PixelHeight != Height)
-                        throw new IOException("The camera stream changed resolution.");
-                    next.TrySetResult(ToBitmap(bitmap));
-                }
-                catch (Exception ex) { next.TrySetException(ex); }
-            }
-            active.FrameArrived += Arrived;
-            try
-            {
-                var image = await next.Task.WaitAsync(TimeSpan.FromSeconds(7), ct).ConfigureAwait(false);
-                CheckFree();
-                return image;
-            }
-            finally
-            {
-                try { active.FrameArrived -= Arrived; }
-                catch (Exception) when (lifetime.IsCancellationRequested) { }
-            }
+            using var pixels = await ReadPixelsAsync(ct, small).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            var image = await pixels.CreateImageAsync(ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            CheckFree();
+            return image;
         }
         catch (OperationCanceledException) when (failure != null) { throw new IOException(failure); }
         finally { frames.Release(); }
     }
 
-    internal static BitmapSource ToBitmap(SoftwareBitmap bitmap)
+    private async Task<FramePixels> ReadPixelsAsync(CancellationToken token, bool small)
     {
-        using var converted = bitmap.BitmapPixelFormat == BitmapPixelFormat.Bgra8 ? null :
-            SoftwareBitmap.Convert(bitmap, BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore);
-        var src = converted ?? bitmap;
-        int stride = checked(src.PixelWidth * 4), length = checked(stride * src.PixelHeight);
-        var bytes = ArrayPool<byte>.Shared.Rent(length);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(TimeSpan.FromSeconds(7));
         try
         {
-            src.CopyToBuffer(bytes.AsBuffer(0, length));
-            var result = BitmapSource.Create(src.PixelWidth, src.PixelHeight, 96, 96,
-                PixelFormats.Bgr32, null, bytes, stride);
-            result.Freeze();
-            return result;
+            while (true)
+            {
+                using var frame = await NextFrameAsync(deadline.Token).ConfigureAwait(false);
+                deadline.Token.ThrowIfCancellationRequested();
+                using var bitmap = frame.VideoMediaFrame?.SoftwareBitmap;
+                if (bitmap == null) continue;
+                if (bitmap.PixelWidth != Width || bitmap.PixelHeight != Height)
+                    throw new IOException("The camera stream changed resolution.");
+                return FramePixels.Copy(bitmap,small);
+            }
         }
-        finally { ArrayPool<byte>.Shared.Return(bytes); }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
+        {
+            throw new TimeoutException("Timed out waiting for a camera frame.");
+        }
+    }
+
+    internal sealed class FramePixels : IDisposable
+    {
+        private readonly byte[] bytes;
+        private readonly int width, height, stride;
+
+        private FramePixels(int width, int height)
+        {
+            this.width = width;
+            this.height = height;
+            stride = checked(width * 4);
+            bytes = ArrayPool<byte>.Shared.Rent(checked(stride * height));
+        }
+
+        internal static FramePixels Copy(SoftwareBitmap bitmap, bool small=false)
+        {
+            using var converted = bitmap.BitmapPixelFormat == BitmapPixelFormat.Bgra8 ? null :
+                SoftwareBitmap.Convert(bitmap, BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore);
+            var source = converted ?? bitmap;
+            if (small && Math.Max(source.PixelWidth,source.PixelHeight)>320)
+                return Thumbnail(source);
+            var pixels = new FramePixels(source.PixelWidth, source.PixelHeight);
+            try
+            {
+                source.CopyToBuffer(pixels.bytes.AsBuffer(0, pixels.stride * pixels.height));
+                return pixels;
+            }
+            catch { pixels.Dispose(); throw; }
+        }
+
+        // Keep the sensor's chosen resolution for photos. Between photos, copy a
+        // bounded preview to WPF without creating a second full-resolution bitmap.
+        private static FramePixels Thumbnail(SoftwareBitmap source)
+        {
+            int w=source.PixelWidth, h=source.PixelHeight, longest=Math.Max(w,h);
+            var output=new FramePixels(Math.Max(1,(int)(320L*w/longest)),Math.Max(1,(int)(320L*h/longest)));
+            int size=checked(w*h*4);
+            var native=ArrayPool<byte>.Shared.Rent(size);
+            try
+            {
+                source.CopyToBuffer(native.AsBuffer(0,size));
+                for(int y=0;y<output.height;y++)
+                {
+                    int sy=(2*y+1)*h/(2*output.height);
+                    for(int x=0;x<output.width;x++)
+                    {
+                        int sx=(2*x+1)*w/(2*output.width);
+                        int src=4*(sy*w+sx), dst=y*output.stride+4*x;
+                        output.bytes[dst]=native[src];output.bytes[dst+1]=native[src+1];
+                        output.bytes[dst+2]=native[src+2];output.bytes[dst+3]=255;
+                    }
+                }
+                return output;
+            }
+            catch { output.Dispose(); throw; }
+            finally { ArrayPool<byte>.Shared.Return(native); }
+        }
+
+        // Await the dispatcher operation itself so cancellation cannot return the
+        // rented buffer while the dispatcher is still copying from it.
+        internal Task<BitmapSource> CreateImageAsync(CancellationToken token) =>
+            FrameProcessing.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                var image = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, bytes, stride);
+                image.Freeze();
+                return image;
+            });
+
+        public void Dispose() => ArrayPool<byte>.Shared.Return(bytes);
     }
 
     private async Task CloseCoreAsync()
@@ -275,12 +369,22 @@ public sealed class CamSession : IAsyncDisposable
         disposed = true;
         CameraActivity.Contention -= YieldCamera;
         lifetime.Cancel();
+        // Cancellation wakes a pending native-frame wait. Let its owner finish
+        // copying and releasing the acquired frame before tearing down the reader.
+        await frames.WaitAsync().ConfigureAwait(false);
+        try { await ReleaseDevicesAsync().ConfigureAwait(false); }
+        finally { frames.Release(); }
+    }
+
+    private async Task ReleaseDevicesAsync()
+    {
         var oldReader = reader;
         reader = null;
         var oldCapture = capture;
         capture = null;
         if (oldReader != null)
         {
+            try { oldReader.FrameArrived -= OnFrameArrived; } catch { }
             try { await oldReader.StopAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false); }
             catch { /* A disconnected camera can already have stopped. */ }
             try { oldReader.Dispose(); } catch { }

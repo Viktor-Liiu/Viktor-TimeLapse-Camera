@@ -722,16 +722,18 @@ public sealed class ExportPage : Grid
         if (s.NextPeriod>=current) return;
         await RunAsync(async token=>
         {
-            if (!Directory.Exists(root)) throw new DirectoryNotFoundException(root);
             var begin=s.NextPeriod;
             var end=Shift(s.Frequency,begin,1).AddTicks(-1);
-            var shots=await Task.Run(()=>Hub.Photos(begin,end),token);
+            var shots=await Task.Run(()=>{
+                if (!Directory.Exists(root)) throw new DirectoryNotFoundException(root);
+                return Hub.Photos(begin,end);
+            },token);
             foreach (var group in shots.GroupBy(x=>x.CameraKey))
             {
                 token.ThrowIfCancellationRequested();
                 if (Hub.Root!=root) throw new OperationCanceledException();
                 string path=Path.Combine(root,"Videos",$"Auto_{begin:yyyy-MM-dd}_{end:yyyy-MM-dd}_{group.Key}.mp4");
-                if (!File.Exists(path)) await RenderAsync(group.ToList(),s,path,false,token,true);
+                if (!await Task.Run(()=>File.Exists(path),token)) await RenderAsync(group.ToList(),s,path,false,token,true);
             }
             if (shots.Count==0) status.Text=T("ex.empty");
             s.NextPeriod=end.AddTicks(1);

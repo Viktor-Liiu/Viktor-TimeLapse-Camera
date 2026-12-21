@@ -17,6 +17,9 @@ qa/Camera.ico
 qa/*.cs
 !qa/Verify.cs
 !qa/DetectorTests.cs
+!qa/DispatcherTests.cs
+!qa/IndexTests.cs
+!qa/AdaptiveTests.cs
 *.pfx
 *.p12
 *.key

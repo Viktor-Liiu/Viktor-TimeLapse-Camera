@@ -1,24 +1,26 @@
-# Viktor's TimeLapse Camera
+# Viktor's TimeLapse Camera 1.3
 
 A free Windows app that turns webcam photos into a time-lapse. Set a schedule for each camera, find a moment on the timeline, then export an MP4. Your original JPEGs stay in ordinary folders you can open in File Explorer.
 
-**New in 1.2** · [Smart Capture](#choose-when-to-skip-similar-photos) can save disk space as you shoot. [Smart export](#find-a-moment-and-make-a-video) can shorten quiet stretches in a video while keeping every original photo. Both features run locally and are off on a fresh install.
+**New in 1.3** · Use the [activity timeline](#find-a-moment-and-make-a-video) to jump to a change or compare photos from different days. Set a [scene preset](#tune-the-interval-to-the-scene), let a camera adjust its interval, and check several cameras from the [dashboard and multi-camera view](#monitor-a-shoot).
 
-**[Download the latest release for Windows x64](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/latest)** · [What's new in 1.2](docs/RELEASE-1.2.md) · [Build from source](#build-from-source)
+**[Download 1.3 for Windows x64](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.3/ViktorTimeLapse-1.3-Setup.exe)** · [Install or upgrade](#install-and-take-your-first-photo) · [Release notes](docs/RELEASE-1.3.md) · [Build from source](#build-from-source) · [All releases](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases)
 
 [![Dark theme playback showing a sunrise over Lake McDonald, a calendar of available photos and a selected three-hour time range](docs/screenshots/playback.png)](docs/screenshots/playback.png)
 
 ## Install and take your first photo
 
-1. On the [Releases page](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/latest), open **Assets** and download the file ending in `-Setup.exe`. For version 1.2, use [ViktorTimeLapse-1.2-Setup.exe](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.2/ViktorTimeLapse-1.2-Setup.exe).
-2. Run the installer and select **Install**. It installs for your Windows account and includes the .NET runtime and FFmpeg.
+**Already using the app?** Finish any active video export, open **Settings → Software updates → Check now** and approve the download and restart. You can also update manually without uninstalling the previous version.
+
+1. Download [ViktorTimeLapse-1.3-Setup.exe](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.3/ViktorTimeLapse-1.3-Setup.exe) from the [1.3 release](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/tag/v1.3) or [build it from source](#build-from-source).
+2. For a new installation select **Install**. For an upgrade, finish any exports, choose **Exit** from the tray menu, then run the installer and select **Update**. The installer includes .NET and FFmpeg. Your camera settings and photo folders carry over. Capture pauses while the app is closed.
 3. Open **Viktor's TimeLapse Camera** from the Start menu. In **Storage**, choose your photo folder. In **Cameras**, choose a device, interval and schedule. Select **Save changes** on each page.
 4. In **Capture**, use **Preview** to check the framing. Choose **Capture now** for one photo or **Start** to begin scheduled capture.
 
-> **Windows SmartScreen** may show an unknown publisher warning because the 1.2 installer is unsigned. Download from this project's GitHub release and compare the file's SHA-256 hash with the digest shown for the release asset. If the hashes differ, discard the file.
+> **Windows SmartScreen** may show an unknown publisher warning for this unsigned installer. Compare its SHA-256 hash with the entry in [SHA256SUMS.txt](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.3/SHA256SUMS.txt) before installation. If the hashes differ, discard the file.
 
 ```powershell
-Get-FileHash .\ViktorTimeLapse-1.2-Setup.exe -Algorithm SHA256
+Get-FileHash .\ViktorTimeLapse-1.3-Setup.exe -Algorithm SHA256
 ```
 
 On a fresh install, scheduled capture waits for you to press **Start**. The first use of **Start** or **Capture now** applies the Windows sign-in preference, which is on by default. You can turn it off in **Settings** before your first photo. Closing the window leaves the app in the system tray. Right-click the tray icon to pause capture or choose **Exit**.
@@ -31,9 +33,31 @@ On a fresh install, scheduled capture waits for you to press **Start**. The firs
 
 - **Multiple cameras.** Enable each camera separately and save its settings before switching devices. Each has its own resolution, schedule, JPEG quality, rotation and mirror controls.
 - **Flexible timing.** Start with one photo per minute or choose any whole interval from 2 seconds to 24 hours. Matching start and end times mean all day. Overnight sessions follow the weekday on which they start.
-- **Camera access.** Automatic mode keeps the stream open for intervals under 30 seconds and releases it between longer shots. You can also choose either behavior explicitly. Maximum resolution uses the largest color video format Windows exposes.
+- **Camera access.** At fixed intervals, Automatic mode keeps the stream open for intervals under 30 seconds and releases it between longer shots. You can also choose either behavior explicitly. Maximum resolution uses the largest color video format Windows exposes.
 
 The interface starts in English. **Settings** offers Simplified Chinese, Traditional Chinese, Russian and Japanese, plus light, dark and system themes.
+
+### Tune the interval to the scene
+
+In **Cameras → Scene presets**, choose **Sunrise / sunset**, **Plants**, **Art and crafts**, **Sky and clouds**, **Construction** or **3D printing**. Select **Use preset** and review the settings before selecting **Save changes**. Each built-in preset enables adaptive intervals and Smart Capture. Turn Smart Capture off if you want to keep every scheduled frame. To reuse your own combination for this camera, enter a name, choose **Save to presets** and save the changes.
+
+**Adaptive capture interval** is off by default. When enabled, it reacts to motion within the minimum and maximum you set. Choose **Save space**, **Balanced** or **Prioritize detail** to start. For example, Balanced can shorten the interval to 2 seconds during strong motion and extend it to 5 minutes after a long quiet spell.
+
+| Motion checks | When to use them |
+| --- | --- |
+| Periodic | Release the camera between checks. A brief event may pass before the next check. |
+| Continuous | Keep the camera open and analyze a small preview once per second. Photos still use your selected capture resolution. |
+
+## Monitor a shoot
+
+| [Dashboard](docs/screenshots/dashboard.png) | [Multi-camera view](docs/screenshots/multi-camera.png) |
+| --- | --- |
+| [![Daily counts, seven-day history and camera health](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) | [![Two cameras shown together using their most recent photos](docs/screenshots/multi-camera.png)](docs/screenshots/multi-camera.png) |
+
+- **Dashboard** shows photos saved, frames skipped, storage saved and remaining space. Switch between 7 and 30 days of history. The estimate of days remaining uses recent storage consumption.
+- **Multi-camera view** displays the last saved photo from each camera. Choose 1, 2, 4 or 9 tiles and assign a camera to each. Select **Start live previews** to open the visible feeds. Stop previews when you finish to release cameras that do not need to stay open for capture.
+- **Camera health** can warn about prolonged darkness or identical frames. A dark room or a motionless subject can produce a warning. Adjust the limits in **Cameras**. The app retries disconnected cameras, checks devices again after wake and offers a manual retry.
+- **Settings** controls Windows notifications for camera and storage issues. The previous day's capture summary appears in the log when data is available. Its desktop notification is optional and starts off.
 
 ## Choose when to skip similar photos
 
@@ -58,11 +82,15 @@ The detector compares structural similarity (SSIM) across an 8 × 6 grid. The sc
 
 ## Find a moment and make a video
 
-In **Playback**, select a marked day and drag the timeline, or type a time and press **Enter** to find the closest photo. Use the arrow keys to step through frames, **Space** to play or pause, and **F11** for full screen. Choose **Set start**, **Set end**, then **Export video** to carry that selection into the editor.
+1. Open **Playback** and choose a camera. Shade the calendar by photo count, change activity, capture span or storage used. Capture span measures the time between the first and last photos of the day, including gaps.
+2. Pick a day and hover over the timeline for a thumbnail, timestamp and change score. Gray marks gaps, shades of blue show quiet and changing scenes, and orange marks peaks. Use the mouse wheel to zoom around the pointer or **24 h** to return to the full day. Type a time and press **Enter** to find the closest photo.
+3. Step through frames with the arrow keys, or press **Ctrl + ←** and **Ctrl + →** to jump between changes. **Space** plays or pauses and **F11** toggles full screen. **Skip similar** and **Adaptive speed** affect playback only.
+4. Choose **Compare A/B** to pin the current photo. Move to another time or date for a side-by-side comparison.
+5. Choose **Set start**, **Set end**, then **Export video** to carry that selection into the editor.
 
 | [Video export](docs/screenshots/export.png) | [Storage estimates](docs/screenshots/storage.png) |
 | --- | --- |
-| [![Video export with Smart export, a three-hour selection and MP4 settings](docs/screenshots/export.png)](docs/screenshots/export.png) | [![Dark theme storage page showing Smart Capture savings, seven intervals and storage limits](docs/screenshots/storage.png)](docs/screenshots/storage.png) |
+| [![Video export with Smart export, a three-hour selection and MP4 settings](docs/screenshots/export.png)](docs/screenshots/export.png) | [![Dark theme storage page showing Smart Capture savings, ten intervals and storage limits](docs/screenshots/storage.png)](docs/screenshots/storage.png) |
 
 One photo per minute for 12 hours gives **720 photos**, or **24 seconds of video at 30 fps**. Choose a target length to distribute frames evenly, or leave the length at zero and take every Nth photo.
 
@@ -86,15 +114,17 @@ TimeLapse/
 
 Automatic deletion is off by default. If enabled, it permanently removes the oldest matching photos to enforce the age or size limits. Keep originals you want to preserve in a separate backup.
 
+**Local photo index.** A SQLite database under `%LOCALAPPDATA%\ViktorTimeLapse\Data\Index` caches metadata separately for each archive. Playback fills in missing activity scores when you open an older day. **Settings → Local photo index → Analyze archive** processes all dates, newest first. Stop and resume this work as needed, especially on a network drive. Analysis leaves JPEGs untouched. A damaged index is set aside so the app can rebuild photo metadata. Skipped frames and their historical savings cannot be reconstructed from saved photos.
+
 Capture, playback and encoding work offline. The app records no audio and never uploads your images. A folder managed by a cloud sync service still follows that service's rules. Update checks contact GitHub and send the app version in the request. Settings and capture logs are stored in `%LOCALAPPDATA%\ViktorTimeLapse\Data`. Only photograph people and places where you have permission.
 
 ## Updates and removal
 
-**Coming from 1.1?** Choose **Settings → Software updates → Check now**. No uninstall is required. A zero change threshold keeps Smart Capture off. A positive threshold is mapped to a sensitivity preset with periodic saves off. The new score uses a different scale, so review **Preview & test** before your next important shoot. Smart export starts off.
+**Coming from 1.1?** A zero change threshold keeps Smart Capture off. A positive threshold is mapped to a sensitivity preset with periodic saves off. The current score uses a different scale, so review **Preview & test** before your next important shoot. Smart export starts off.
 
 Open **Settings** to check for a newer stable release or turn off automatic checks. By default the app checks GitHub at startup and once a day while running. The app asks for your approval before downloading the installer and restarting. The updater checks the installer size and SHA-256 digest before launching it.
 
-**To update manually**, let any export finish, choose **Exit** from the tray, run the [latest installer](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/latest) and select **Update**. It upgrades in place and preserves your settings and archive. On launch the app restores the previous running or paused state.
+Follow the [manual upgrade steps](#install-and-take-your-first-photo) to update in place. On launch the app restores the previous running or paused state.
 
 To remove the app, exit it from the tray and uninstall it from **Installed apps** in Windows Settings. Uninstalling removes the sign-in entry and keeps photos, videos and settings.
 
@@ -115,6 +145,8 @@ On Windows x64, install the .NET 10 SDK and run the following command in PowerSh
 ```powershell
 .\Build.ps1
 ```
+
+After building, run `.\qa.ps1` for the camera-free integration tests and `dotnet run --project updatecheck/Check.csproj --runtime win-x64 --self-contained true` for the updater tests.
 
 ## Credits and licenses
 

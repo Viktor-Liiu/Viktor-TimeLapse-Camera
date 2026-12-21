@@ -21,7 +21,14 @@ public static class Program {
         using var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\ViktorTimeLapse.Open");
         if(!fresh){signal.Set();return;}
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-        app.DispatcherUnhandledException+=(_,e)=>{Hub.Log(e.Exception.ToString());MessageBox.Show(e.Exception.Message,Hub.Title);e.Handled=true;};
+        // If window creation just failed, attempting to create an error dialog
+        // can itself terminate the application (including the WinForms tray).
+        void Report(Exception e){
+            Hub.Log(e.ToString());
+            if(!CaptureErrors.LowResources(e))MessageBox.Show(e.Message,Hub.Title);
+        }
+        app.DispatcherUnhandledException+=(_,e)=>{e.Handled=true;Report(e.Exception);};
+        Forms.Application.ThreadException+=(_,e)=>Report(e.Exception);
         Apply();
         var shell=new Shell();
         var reg=ThreadPool.RegisterWaitForSingleObject(signal,(_,_)=>app.Dispatcher.InvokeAsync(shell.Reveal),null,-1,false);
@@ -34,8 +41,10 @@ public static class Program {
 public partial class Shell : Window {
     readonly Engine engine=new();
     readonly DispatcherTimer clock=new(){Interval=TimeSpan.FromMilliseconds(240)};
-    readonly string[] pages={"monitor","cameras","playback","export","storage","activity","settings"};
-    readonly string[] icons={"\uE714","\uE90F","\uE768","\uE8B2","\uEDA2","\uE9D9","\uE713"};
+    readonly string[] pages={"monitor","cameras","playback","export","storage","activity","settings","d13.title","mv13.title"};
+    readonly string[] icons={"\uE714","\uE90F","\uE768","\uE8B2","\uEDA2","\uE9D9","\uE713","\uE9D2","\uE80A"};
+    bool compact;
+    Action? layoutRail;
     readonly List<Button> nav=new();
     ContentControl pane=null!;
     TextBlock sidebar=null!,summary=null!;
@@ -56,15 +65,17 @@ public partial class Shell : Window {
         g.FillEllipse(System.Drawing.Brushes.White,17,17,15,15);
         g.FillEllipse(state==0?System.Drawing.Brushes.SlateGray:state==1?System.Drawing.Brushes.LimeGreen:System.Drawing.Brushes.DarkOrange,19,19,11,11);
         var handle=bmp.GetHicon();
-        using var raw=System.Drawing.Icon.FromHandle(handle);var updated=(System.Drawing.Icon)raw.Clone();DestroyIcon(handle);
+        System.Drawing.Icon updated;
+        try{using var raw=System.Drawing.Icon.FromHandle(handle);updated=(System.Drawing.Icon)raw.Clone();}
+        finally{DestroyIcon(handle);}
         tray.Icon=updated;trayIcon?.Dispose();trayIcon=updated;trayState=state;
     }
     Forms.ToolStripMenuItem? trayStatus,trayPause;
     Action? refresh;
     int page;
     string selected="";
-    bool exiting,maintenance,awaken,working;
-    DateTime nextSweep,autoAt,noticeAt;
+    bool exiting,maintenance,awaken,working,preparing;
+    DateTime nextSweep,autoAt;
     List<CamDevice> devices=new();
     CameraConfig? Current=>Hub.Cameras.FirstOrDefault(c=>c.Key==selected)??Hub.Cameras.FirstOrDefault();
     Worker? Job=>Current is {} c && engine.Jobs.TryGetValue(c.Key,out var job)?job:null;
@@ -87,7 +98,7 @@ public partial class Shell : Window {
         await FindDevices();
         if(exiting)return;
         engine.Start();
-        if(page==0 || (page==1 && wasEmpty))Navigate(page);
+        if(page==0 || page==8 || (page==1 && wasEmpty))Navigate(page);
         SystemEvents.PowerModeChanged+=Power;
         clock.Start();Tick();StartUpdates();
     }
@@ -108,11 +119,11 @@ public partial class Shell : Window {
     }
     async Task ResetJobs(){
         if(working||exiting)return;working=true;
-        try{await engine.Stop();await FindDevices();if(!exiting)engine.Start();if(page<=1)Navigate(page);}
+        try{await engine.Stop();await FindDevices();if(!exiting)engine.Start();if(page<=1||page==8)Navigate(page);}
         finally{working=false;}
     }
     void CreateTray(){
-        tray?.Dispose();
+        DisposeTray();
         var menu=new Forms.ContextMenuStrip();
         trayStatus=new Forms.ToolStripMenuItem(){Enabled=false};menu.Items.Add(trayStatus);
         void Add(string name,Action act)=>menu.Items.Add(T(name),null,(_,_)=>Dispatcher.InvokeAsync(act));
@@ -124,13 +135,18 @@ public partial class Shell : Window {
         trayState=-1;TrayIcon(0);
         tray.DoubleClick+=(_,_)=>Reveal();
     }
+    void DisposeTray(){
+        var menu=tray?.ContextMenuStrip;
+        tray?.Dispose();tray=null;
+        menu?.Dispose();trayIcon?.Dispose();trayIcon=null;
+    }
     public void Reveal(){Show();WindowState=WindowState.Normal;Activate();if(page==2)playback?.Refresh();}
     void HideToTray(){engine.Release();playback?.Stop();Hide();}
     async Task Quit(){
         if(exiting)return;
         if(Hub.VideoBusy && MessageBox.Show(this,T("cancelVideo"),Hub.Title,MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-        exiting=true;clock.Stop();SystemEvents.PowerModeChanged-=Power;
-        tray?.Dispose();trayIcon?.Dispose();ExportPage.CancelAll();playback?.Stop();SetThreadExecutionState(0x80000000);
+        exiting=true;clock.Stop();archiveTask?.Cancel();SystemEvents.PowerModeChanged-=Power;
+        DisposeTray();ExportPage.CancelAll();playback?.Stop();SetThreadExecutionState(0x80000000);
         await Task.WhenAny(Task.WhenAll(engine.Stop(),ExportPage.WaitForIdleAsync()),Task.Delay(8000));
         if(Hub.S.Configured)Hub.Save();Application.Current.Shutdown();
     }
@@ -138,55 +154,75 @@ public partial class Shell : Window {
         Apply();Language=System.Windows.Markup.XmlLanguage.GetLanguage(Hub.S.Language);
         Background=BrushOf("Bg");Foreground=BrushOf("Ink");
         playback?.Stop();playback=null;export=new();
-        var side=new DockPanel{Margin=new Thickness(14,26,14,21)};
+        var side=new DockPanel{Margin=new Thickness(12,18,12,17)};
         var logo=new Image{Source=Icon,Width=38,Height=38};RenderOptions.SetBitmapScalingMode(logo,BitmapScalingMode.HighQuality);
         var mark=new Border{Background=BrushOf("Brand"),CornerRadius=new CornerRadius(10),Padding=new Thickness(3),Child=logo};
-        var brand=Row((mark,0),(Stack(0,Text("Viktor’s",16,true,"Navy"),Text("TimeLapse Camera",12,true,"Muted")),1));
-        brand.Margin=new Thickness(7,0,0,35);DockPanel.SetDock(brand,Dock.Top);side.Children.Add(brand);
+        var fold=Btn("",()=>{compact=!compact;layoutRail?.Invoke();});
+        fold.Content=IconFor("\uE700");fold.Padding=new Thickness(6);fold.Width=36;fold.ToolTip=T("ix.sidebar");
+        fold.BorderBrush=fold.Background=Brushes.Transparent;
+        var brand=Row((mark,0),(Stack(0,Text("Viktor’s",16,true,"Navy"),Text("TimeLapse Camera",11,true,"Muted")),1),(fold,0));
+        brand.Margin=new Thickness(2,0,0,21);DockPanel.SetDock(brand,Dock.Top);side.Children.Add(brand);
         sidebar=Text("",14,true,"Accent");summary=Text("",12,false,"Muted");
         var foot=Stack(7,sidebar,summary);foot.Margin=new Thickness(10,12,0,0);DockPanel.SetDock(foot,Dock.Bottom);side.Children.Add(foot);
         var buttons=new StackPanel();nav.Clear();
         for(int i=0;i<pages.Length;i++){
             int n=i;var b=Btn("",()=>Navigate(n));b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
-            b.Margin=new Thickness(0,i==6?24:0,0,5);b.Padding=new Thickness(13,12,7,12);
-            nav.Add(b);buttons.Children.Add(b);
+            b.Margin=new Thickness(0,i==6?11:0,0,4);
+            System.Windows.Automation.AutomationProperties.SetName(b,T(pages[i]));
+            nav.Add(b);
         }
-        side.Children.Add(buttons);
-        var rail=new Border{Child=side,Background=BrushOf("Rail"),BorderBrush=BrushOf("Line"),BorderThickness=new Thickness(0,0,1,0),Width=218};
+        foreach(int i in new[]{7,0,8,1,2,3,4,5,6})buttons.Children.Add(nav[i]);
+        side.Children.Add(new ScrollViewer{Content=buttons,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+        var rail=new Border{Child=side,Background=BrushOf("Rail"),BorderBrush=BrushOf("Line"),BorderThickness=new Thickness(0,0,1,0)};
+        layoutRail=()=>{
+            rail.Width=compact?72:225;
+            mark.Visibility=foot.Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+            ((FrameworkElement)brand.Children[1]).Visibility=mark.Visibility;
+            brand.ColumnDefinitions[1].Width=brand.ColumnDefinitions[3].Width=new GridLength(compact?0:9);
+            for(int i=0;i<nav.Count;i++){
+                var b=nav[i];bool on=page==i;
+                b.ToolTip=compact?T(pages[i]):null;b.Padding=new Thickness(compact?12:13,10,7,10);
+                b.Background=b.BorderBrush=on?BrushOf("Soft"):Brushes.Transparent;
+                b.Foreground=BrushOf(on?"Accent":"Muted");var icon=IconFor(icons[i]);icon.Foreground=b.Foreground;
+                b.Content=compact?icon:Row((icon,-22),(Text(T(pages[i]),14,on,on?"Accent":"Ink"),1));
+            }
+        };
         var shell=new DockPanel();DockPanel.SetDock(rail,Dock.Left);shell.Children.Add(rail);
         pane=new ContentControl{Margin=new Thickness(27,24,21,21),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};
         shell.Children.Add(pane);Content=shell;Navigate(page);
     }
     public void Navigate(int index){
         engine.Release();playback?.Stop();refresh=null;page=index;
-        for(int i=0;i<nav.Count;i++){
-            var b=nav[i];bool on=i==index;
-            b.Background=b.BorderBrush=on?BrushOf("Soft"):Brushes.Transparent;
-            b.Foreground=BrushOf(on?"Accent":"Muted");var icon=IconFor(icons[i]);icon.Foreground=b.Foreground;
-            b.Content=Row((icon,-22),(Text(T(pages[i]),14,on,on?"Accent":"Ink"),1));
-        }
+        layoutRail?.Invoke();
         pane.Content=null;
         if(index==2){
             playback??=new((a,b,key)=>{Navigate(3);export.Choose(a,b,key);});pane.Content=playback;playback.Refresh();
         }else if(index==3){pane.Content=export;export.Refresh();}
-        else pane.Content=index switch{0=>MonitorPage(),1=>CameraPage(),4=>StoragePage(),5=>LogPage(),_=>SettingsPage()};
+        else pane.Content=index switch{0=>MonitorPage(),1=>CameraPage(),4=>StoragePage(),5=>LogPage(),7=>DashboardPage(),8=>MultiViewPage(),_=>SettingsPage()};
         Update();
     }
     static TextBlock IconFor(string glyph)=>UI.Icon(glyph);
     [DllImport("kernel32.dll")]static extern uint SetThreadExecutionState(uint flags);
     async void Tick(){
         Update();
+        CheckAlerts();
         bool hold=Hub.S.Awake && Hub.S.Running&&Hub.Cameras.Any(c=>c.Enabled&&c.Scheduled(DateTime.Now));
         if(hold!=awaken){SetThreadExecutionState(hold?0x80000001u:0x80000000u);awaken=hold;}
         if(DateTime.Now>=autoAt&&Hub.S.Configured){autoAt=DateTime.Now.AddMinutes(1);try{await export.AutoAsync();}catch(Exception e){Hub.Log(e.Message);}}
         if(DateTime.Now>=nextSweep&&!maintenance&&!Hub.VideoBusy){
             nextSweep=DateTime.Now.AddMinutes(15);maintenance=true;
-            try{if(Directory.Exists(Hub.Root))await Task.Run(()=>Hub.Scan(true));
-                else if(!Hub.S.Configured){
-                    var dir=Directory.GetParent(Hub.Root);
-                    while(dir!=null&&!dir.Exists)dir=dir.Parent;
-                    if(dir!=null)Hub.Stats=new Usage(0,0,Hub.Free(dir.FullName));
-                }
+            try{
+                await Task.Run(()=>{
+                    var root=Hub.Root;
+                    if(Directory.Exists(root))Hub.Scan(true);
+                    else if(!Hub.S.Configured){
+                        var dir=Directory.GetParent(root);
+                        while(dir!=null&&!dir.Exists)dir=dir.Parent;
+                        if(dir!=null && !Hub.S.Configured && root==Hub.Root)
+                            Hub.Stats=new Usage(0,0,Hub.Free(dir.FullName));
+                    }
+                });
+                if(page==2 && playback!=null)await playback.UpdateCalendarAsync();
             }catch(Exception e){Hub.Log(e.Message);}finally{maintenance=false;}
         }
     }
@@ -202,25 +238,31 @@ public partial class Shell : Window {
             string t=Hub.Title+"  •  "+status+"  "+summary.Text;
             if(tray.Text!=t[..Math.Min(120,t.Length)])tray.Text=t[..Math.Min(120,t.Length)];
             trayStatus!.Text=status+"   "+summary.Text;trayPause!.Text=T(Hub.S.Running?"pause":"start");
-            if(err!=null&&DateTime.Now>noticeAt){noticeAt=DateTime.Now.AddMinutes(10);tray.ShowBalloonTip(5000,err.C.Name,err.Error,Forms.ToolTipIcon.Warning);}
         }
         refresh?.Invoke();
     }
-    void Prepare(){
-        Directory.CreateDirectory(Hub.Root);
-        if(!Hub.S.Configured){Hub.SetStartup();Hub.S.Configured=true;nextSweep=default;}
-        Hub.Save();
+    async Task<bool> Prepare(){
+        if(preparing||exiting||working)return false;
+        preparing=true;
+        try{
+            var root=Hub.Root;
+            await Task.Run(()=>Directory.CreateDirectory(root));
+            if(exiting||working||Hub.Root!=root)return false;
+            if(!Hub.S.Configured){Hub.SetStartup();Hub.S.Configured=true;nextSweep=default;}
+            Hub.Save();
+            return true;
+        }finally{preparing=false;}
     }
-    void Toggle(){
+    async void Toggle(){
         if(!Hub.S.Running){
             if(!Hub.Cameras.Any(c=>c.Enabled)){Reveal();Navigate(1);MessageBox.Show(this,T("enableOne"),Title);return;}
-            Prepare();
+            if(!await Prepare())return;
         }else engine.Release();
         Hub.S.Running=!Hub.S.Running;Hub.Log(T(Hub.S.Running?"running":"off"));Hub.Save();Update();
     }
-    void Snap(){
-        if(Job==null)return;
-        Prepare();Job.Manual=true;
+    async void Snap(){
+        var job=Job;
+        if(job!=null && await Prepare() && !job.Cancel.IsCancellationRequested)job.Manual=true;
     }
     ComboBox Picker(Action onChange){
         var combo=Combo(Hub.Cameras.Select(c=>c.Name+(devices.Any(d=>d.Id==c.Id)?"":" · "+T("offline"))),Hub.Cameras.IndexOf(Current!));
@@ -244,7 +286,8 @@ public partial class Shell : Window {
         var state=Text("",13,true,"Accent");
         var last=Text("",13,false,"Muted");var detail=Text("",13,false,"Muted");
         var next=Text("",18,true);var resolution=Text("",18,true);var room=Text("",18,true);
-        var controls=Row((state,1),(live,0),(now,0),(start,0));
+        var retry=Btn(T("ix.retry"),()=>Job?.RetryNow());
+        var controls=Row((state,1),(retry,0),(live,0),(now,0),(start,0));
         var monitor=Card(Stack(14,screen,controls,detail),15);
         var facts=Row((Card(Field("next",next),15),1),(Card(Field("resolution",resolution),15),1),(Card(Field("daily",room),15),1));
         var path=Text(Hub.Root,13,true);path.TextTrimming=TextTrimming.CharacterEllipsis;path.TextWrapping=TextWrapping.NoWrap;
@@ -255,9 +298,14 @@ public partial class Shell : Window {
             live.IsEnabled=now.IsEnabled=w!=null;
             img.Source=w?.Last;placeholder.Visibility=img.Source==null?Visibility.Visible:Visibility.Collapsed;
             overlay.Text=w?.Live==true&&w.Streaming?"●  "+T("preview"):w?.ObservedAt>default(DateTime)?w.ObservedAt.ToString("yyyy-MM-dd   HH:mm:ss"):T("monitor");
-            state.Text=c==null?T("none"):T(w?.State??"off");
+            state.Text=c==null?T("none"):T(w?.SlowWrite==true?"slowWrite":w?.State??"off");
+            retry.Visibility=w!=null&&(w.State=="fault"||w.Health!="")?Visibility.Visible:Visibility.Collapsed;
+            if(w?.Health is {Length:>0} issue)state.Text+="  ·  "+T(issue);
+            state.Foreground=BrushOf(retry.IsVisible?"Warn":"Accent");
             start.Content=T(s.Running?"pause":"start");live.Content=T(w?.Live==true?"stopLive":"live");
             detail.Text=!string.IsNullOrEmpty(w?.Error)?w.Error:!s.Configured?T(s.Startup?"first":"firstNo"):c==null?"":Interval(c.Seconds)+"    ·    "+T(new[]{"modeAuto","modeOn","modeTemp"}[c.Mode])+"    ·    JPEG "+c.Quality+"%";
+            if(c?.Adaptive.Enabled==true && s.Configured && string.IsNullOrEmpty(w?.Error))
+                detail.Text=T(c.Adaptive.Continuous?"ix.continuous":"ix.interval")+"  ·  "+Interval(w?.CurrentSeconds??c.Seconds)+"  ·  JPEG "+c.Quality+"%";
             if(c?.Smart.Enabled==true && s.Configured && string.IsNullOrEmpty(w?.Error)){
                 detail.Text+="    ·    "+T("sc.name");
                 if(w?.LastComparison is {} result)detail.Text+="    ·    "+string.Format(T("sc.change"),result.Score,result.Tiles.Length,result.ActiveTiles);
@@ -266,6 +314,8 @@ public partial class Shell : Window {
             next.Text=w!=null&&w.Next>DateTime.Now?(w.Next-DateTime.Now).ToString(@"hh\:mm\:ss"): "—";
             resolution.Text=c!=null&&SizeFor(c)!=""?SizeFor(c):T("max");
             room.Text=c!=null&&Average(c)>0?(c.Samples.Count==0?"≈ ":"")+Hub.Size(Daily(c,c.Seconds)):T("sample");
+            if(c?.Adaptive.Enabled==true&&Average(c)>0)
+                room.Text=Hub.Size(Daily(c,Math.Max(2,c.Adaptive.MaxSeconds)))+" – "+Hub.Size(Daily(c,Math.Max(2,c.Adaptive.MinSeconds)));
             last.Text=Hub.Stats is {} st?$"{st.Count:N0} "+T("photos")+"   ·   "+Hub.Size(st.Bytes)+"   ·   "+Hub.Size(st.Free)+" "+T("free"):T("archive");
         };
         return Scroll(Stack(16,Header("monitor",pick),monitor,facts,folder));

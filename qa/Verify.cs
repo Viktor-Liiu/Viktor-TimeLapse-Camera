@@ -17,6 +17,7 @@ public sealed class FakeSession : IAsyncDisposable {
     public static BitmapSource Frame=null!;
     public Task OpenAsync(string id,string size)=>Task.CompletedTask;
     public Task<BitmapSource> FrameAsync(CancellationToken token)=>Task.FromResult(Frame);
+    public Task<BitmapSource> AnalysisFrameAsync(CancellationToken token)=>FrameAsync(token);
     public ValueTask DisposeAsync()=>ValueTask.CompletedTask;
 }
 public partial class Shell {
@@ -24,6 +25,18 @@ public partial class Shell {
     public async Task Exercise(BitmapSource image){
         var list=Hub.Cameras;
         var s=Hub.S;
+        FakeSession.Frame=image;
+        var temporary=new Worker(new CameraConfig{Seconds=30,Mode=0,Quality=100,Key="001122334455",Smart=new(){Enabled=true}}){Manual=true};
+        bool released;
+        lock(Hub.Disk){
+            temporary.Launch();
+            released=SpinWait.SpinUntil(()=>temporary.State=="saving",TimeSpan.FromSeconds(5))&&!temporary.Streaming;
+        }
+        try{
+            if(!released||!await Task.Run(()=>SpinWait.SpinUntil(()=>temporary.State=="saved",TimeSpan.FromSeconds(4))))
+                throw new Exception("Temporary stream during slow write: "+temporary.State+" "+temporary.Error);
+        }finally{temporary.Cancel.Cancel();await temporary.Loop;}
+        Console.WriteLine("PASS temporary camera closed before delayed storage write");
         foreach(var c in list){c.Enabled=true;c.Seconds=2;c.Smart.Enabled=true;}
         FakeSession.Frame=image;s.Running=true;
         await Task.Delay(3000);
@@ -37,7 +50,7 @@ public partial class Shell {
     }
     public async Task Print(string path,int idx,int w,int h) {
         Navigate(idx);
-        if(idx==2)await Task.Delay(140);
+        if(idx is 2 or 7 or 8){await Task.Delay(240);Update();}
         var root=(FrameworkElement)Content;
         root.Measure(new Size(w,h));root.Arrange(new Rect(0,0,w,h));root.UpdateLayout();
         var image=new RenderTargetBitmap(w,h,96,96,PixelFormats.Pbgra32);
@@ -82,10 +95,19 @@ class Verify {
         Assert(c.Scheduled(day.AddHours(21))&&c.Scheduled(day.AddHours(25))&&!c.Scheduled(day.AddHours(26))&&!c.Scheduled(day.AddHours(3)),"overnight");
         var image=new BitmapImage(new Uri(Path.GetFullPath("fixture.jpg")));image.Freeze();
         DetectorTests.Run();
+        AdaptiveTests.Run();
         PolicyTests(image,day);
+        await DispatcherTests.Run();
+        Console.WriteLine("PASS one image dispatcher across transient callback threads");
+        Assert(CaptureErrors.LowResources(new System.ComponentModel.Win32Exception(8)) &&
+               CaptureErrors.LowResources(new IOException("wrapped",new OutOfMemoryException())) &&
+               !CaptureErrors.LowResources(new IOException("offline")) &&
+               CaptureErrors.RetrySeconds(1,true)==30 && CaptureErrors.RetrySeconds(8,true)==300 &&
+               CaptureErrors.RetrySeconds(2,false)==10, "resource exhaustion and bounded retry");
         var frame=Worker.Adjust(image,new(){Rotate=90,FlipX=true});
         Assert(frame.PixelWidth==image.PixelHeight&&frame.IsFrozen,"transform");
         var jpg=Worker.Encode(frame,92);
+        await IndexTests.Run(folder,jpg);
         var t=DateTime.Today.AddHours(8);
         var first=Hub.Store(a,t.AddDays(-10),jpg);
         var other=Path.Combine(Path.GetDirectoryName(first)!,"family.jpg");File.WriteAllBytes(other,jpg);
@@ -102,6 +124,21 @@ class Verify {
         Hub.S.LimitGB=0;Hub.S.ReserveGB=1e6;
         try{Hub.Store(a,DateTime.Today,jpg);throw new Exception("reserve");}catch(IOException){Console.WriteLine("PASS reserve");}
         Hub.S.ReserveGB=2;
+        using(var reached=new ManualResetEventSlim())
+        using(var resume=new ManualResetEventSlim()){
+            var scan=Task.Run(()=>Hub.Scan(false,()=>{
+                reached.Set();
+                if(!resume.Wait(TimeSpan.FromSeconds(12)))throw new TimeoutException("blocked scan");
+            }));
+            try{
+                Assert(await Task.Run(()=>reached.Wait(TimeSpan.FromSeconds(4))),"scan barrier");
+                await Task.Run(()=>Hub.Store(a,t.AddHours(2),jpg)).WaitAsync(TimeSpan.FromSeconds(4));
+            }finally{resume.Set();}
+            var stats=await scan;
+            var nextScan=Hub.Scan();
+            Assert(stats.Count==21 && stats.Bytes==21L*jpg.Length && nextScan.Bytes==stats.Bytes && nextScan.Count==stats.Count,
+                "scan does not block capture or double-count concurrent saves");
+        }
         var all=Hub.Photos(t,t.AddHours(1));var mp4=Path.Combine(folder,"QA.mp4");
         var options=new ExportSettings();
         Assert(Movie.Filter(all,options,cams,null,CancellationToken.None).Count==20,"keep all by default");
@@ -114,7 +151,7 @@ class Verify {
         Assert(File.Exists(mp4)&&File.ReadAllBytes(first=all[0].Path).SequenceEqual(jpg),"export and unchanged original");
         foreach(string language in UI.Codes)foreach(int theme in new[]{1,2}){
             Hub.S.Language=language;Hub.S.Theme=theme;shell.Build();
-            for(int i=0;i<7;i++){
+            for(int i=0;i<9;i++){
                 int width=theme==1||language=="zh-CN"?1210:1000;int height=theme==1||language=="zh-CN"?780:620;
                 await shell.Print(language+"-"+theme+"-"+i+".png",i,width,height);await Task.Delay(12);
             }

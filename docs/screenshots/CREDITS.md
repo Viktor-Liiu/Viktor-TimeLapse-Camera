@@ -1,6 +1,6 @@
 # Screenshot credits
 
-The screenshots were rendered from the Windows desktop application in English, using light and dark themes. The example camera, dates, archive and storage figures are demonstration data.
+The screenshots were rendered from the 1.3 Windows desktop application in English, using light and dark themes. The cameras, dates, activity scores, archive and storage figures are demonstration data. The multi-camera example uses a second crop of the sample photograph.
 
 The **Capture**, **Preview & test** and **Playback** screenshots show [*Lake McDonald Sunrise Panorama 4.12.16*](https://www.flickr.com/photos/43288043@N04/26351937072/), photographed by **Jacob W. Frank** for the U.S. National Park Service at Glacier National Park. The original photograph was taken on April 12, 2016. The dates on the app's timeline are part of the demonstration.
 

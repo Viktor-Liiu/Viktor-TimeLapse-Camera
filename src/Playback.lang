@@ -30,3 +30,33 @@ pb.empty|No photos for this date and camera.|此日期和摄像头下没有照�
 pb.loading|Loading photos…|正在加载照片…|正在載入相片…|Загрузка снимков…|写真を読み込んでいます…
 pb.error|Couldn’t read the archive.|无法读取照片库。|無法讀取相片庫。|Не удалось прочитать архив.|アーカイブを読み込めませんでした。
 pb.missing|This photo is missing or unreadable.|此照片已移除或无法读取。|此相片已移除或無法讀取。|Снимок отсутствует или повреждён.|写真が見つからないか、読み込めませんでした。
+pb.calendarHeat|Calendar shading|日历热度|日曆熱度|Окраска календаря|カレンダーの濃淡
+pb.countHeat|Photo count|照片数量|相片數量|Число снимков|写真枚数
+pb.activityHeat|Change activity|画面变化率|畫面變化率|Доля изменений|変化の割合
+pb.hoursHeat|Capture span|拍摄跨度|拍攝跨度|Период съёмки|撮影時間幅
+pb.spaceHeat|Storage used|存储占用|儲存用量|Размер архива|保存容量
+pb.low|Low|低|低|Меньше|少
+pb.high|High|高|高|Больше|多
+pb.indexing|Analyzing photos|正在分析照片|正在分析相片|Анализ снимков|写真を解析中
+pb.unscored|No score yet|暂无评分|尚無分數|Без оценки|未解析
+pb.analysisError|Analysis unavailable|分析暂不可用|目前無法分析|Анализ недоступен|解析できません
+pb.prevChange|Previous change (Ctrl + ←)|上一次明显变化（Ctrl + ←）|上一次明顯變化（Ctrl + ←）|Предыдущее изменение (Ctrl + ←)|前の変化 (Ctrl + ←)
+pb.nextChange|Next change (Ctrl + →)|下一次明显变化（Ctrl + →）|下一次明顯變化（Ctrl + →）|Следующее изменение (Ctrl + →)|次の変化 (Ctrl + →)
+pb.changes|Changes|变化|變化|Изменения|変化
+pb.allFrames|All photos|全部照片|所有相片|Все снимки|すべての写真
+pb.skipSimilar|Skip similar|跳过相似画面|略過相似畫面|Без похожих|類似をスキップ
+pb.adaptive|Adaptive speed|自适应速度|自適應速度|Автоскорость|自動速度
+pb.modeHint|Skip similar photos or slow down on changes. The frame rate sets the base playback speed.|可跳过相似画面，或在画面变化时自动放慢。基础速度由播放帧率决定。|可略過相似畫面，或在畫面變化時自動放慢。基礎速度依播放影格率決定。|Пропускайте похожие кадры или замедляйте просмотр при изменениях. Базовый темп задаётся частотой кадров.|似た写真を飛ばしたり、変化のある写真をゆっくり再生したりできます。基準速度はフレームレートで設定します。
+pb.compare|Compare A/B|双画面对比|雙畫面比較|Сравнить A/B|A/B 比較
+pb.endCompare|Close A/B|结束对比|結束比較|Закрыть A/B|比較を終了
+pb.compareTip|Pin the current photo as A, then select another photo, time or date for B.|将当前照片固定为 A，再选另一张照片或其他日期和时间作为 B。|將目前相片固定為 A，再選另一張相片或其他日期和時間作為 B。|Закрепите текущий снимок как A, затем выберите другой снимок, время или дату для B.|現在の写真を A に固定し、別の写真、日時を選んで B と比較します。
+pb.panLeft|Earlier time range|向前移动时间范围|往前移動時間範圍|К более раннему времени|前の時間帯
+pb.panRight|Later time range|向后移动时间范围|往後移動時間範圍|К более позднему времени|次の時間帯
+pb.axisLess|Zoom out on timeline|缩小时间轴|縮小時間軸|Уменьшить шкалу|時間軸を縮小
+pb.axisMore|Zoom in on timeline|放大时间轴|放大時間軸|Увеличить шкалу|時間軸を拡大
+pb.axisReset|Show full day. Use the wheel to zoom around the pointer.|显示全天。滚动鼠标滚轮可围绕指针缩放。|顯示全天。捲動滑鼠滾輪可在游標處縮放。|Весь день. Масштабируйте шкалу колёсиком мыши.|終日表示。ホイールでポインターを中心に拡大・縮小します。
+pb.gap|Gap|无照片|無相片|Пусто|空白
+pb.quiet|Quiet|平稳|平穩|Покой|静止
+pb.changed|Change|变化|變化|Изменение|変化
+pb.peak|Peak|强变化|大幅變化|Пик|大きな変化
+pb.score|Score|评分|分數|Оценка|スコア

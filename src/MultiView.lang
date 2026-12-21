@@ -1,0 +1,17 @@
+mv13.title|Multi-camera view|多摄像头视图|多攝影機檢視|Обзор камер|マルチカメラ
+mv13.start|Start live previews|开始实时预览|開始即時預覽|Включить трансляцию|ライブ表示を開始
+mv13.stop|Stop live previews|停止实时预览|停止即時預覽|Остановить трансляцию|ライブ表示を停止
+mv13.layout|Layout|布局|版面配置|Раскладка|レイアウト
+mv13.layoutSize|{0} up|{0} 画面|{0} 畫面|Окон: {0}|{0} 画面
+mv13.prev|Previous cameras|上一组摄像头|上一組攝影機|Предыдущие камеры|前のカメラ
+mv13.next|Next cameras|下一组摄像头|下一組攝影機|Следующие камеры|次のカメラ
+mv13.page|{0} / {1}|{0} / {1}|{0} / {1}|{0} / {1}|{0} / {1}
+mv13.tile|Camera in tile {0}|第 {0} 个画面的摄像头|第 {0} 個畫面的攝影機|Камера в окне {0}|画面 {0} のカメラ
+mv13.choose|No camera|无摄像头|無攝影機|Нет камеры|カメラなし
+mv13.empty|No camera assigned|未分配摄像头|尚未指派攝影機|Камера не назначена|カメラ未割り当て
+mv13.noPhoto|No saved photo|暂无已保存的照片|尚無已儲存的相片|Нет сохранённых фото|保存済みの写真はありません
+mv13.live|Live|实时画面|即時畫面|Эфир|ライブ
+mv13.photo|Last photo|最近照片|最近相片|Последнее фото|最新の写真
+mv13.readError|Photo unavailable|照片不可用|相片無法使用|Фото недоступно|写真を読み込めません
+mv13.loading|Loading photo…|正在加载照片…|正在載入相片…|Загрузка фото…|写真を読み込み中…
+mv13.archiveError|Archive unavailable|无法读取归档|無法讀取封存|Архив недоступен|アーカイブを読み込めません

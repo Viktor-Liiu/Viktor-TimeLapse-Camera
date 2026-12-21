@@ -1,0 +1,23 @@
+d13.title|Dashboard|概览|總覽|Обзор|ダッシュボード
+d13.saved|Photos saved today|今日已保存照片|今日已儲存相片|Снимков за сегодня|今日保存した写真
+d13.skipped|Frames skipped today|今日已跳过帧数|今日略過影格|Пропущено за сегодня|今日スキップしたコマ
+d13.avoided|Storage saved today|今日节省空间|今日節省空間|Сэкономлено сегодня|今日節約した容量
+d13.free|Free disk space|磁盘可用空间|磁碟可用空間|Свободно на диске|ディスクの空き容量
+d13.week|Last 7 days|最近 7 天|最近 7 天|За 7 дней|過去7日間
+d13.month|Last 30 days|最近 30 天|最近 30 天|За 30 дней|過去30日間
+d13.period|Chart period|图表时段|圖表期間|Период графика|グラフの期間
+d13.history|Capture history|拍摄历史|拍攝記錄|История съёмки|撮影履歴
+d13.noCameras|Camera activity will appear here after a camera is added.|添加摄像头后，可在这里查看拍摄情况。|新增攝影機後，可在這裡查看拍攝狀況。|Здесь появятся сведения о добавленных камерах.|カメラを追加すると、ここに撮影状況が表示されます。
+d13.cameras|Camera health & storage|摄像头状态与存储|攝影機狀態與儲存空間|Состояние камер и объём архива|カメラの状態と保存容量
+d13.uptime|App uptime|软件运行时长|軟體執行時間|Время работы|起動からの時間
+d13.daysShort|{0}d|{0} 天|{0} 天|{0} дн.|{0}日
+d13.unknown|A storage forecast will appear after a day of capture history.|有一天的拍摄记录后，将显示可用空间预测。|有一天的拍攝記錄後，將顯示可用空間預估。|Прогноз появится, когда в архиве будет история за прошедший день.|過去の日の撮影履歴があると、残りの保存可能日数が表示されます。
+d13.remaining|About {0:N0} days of storage at the past week's rate.|按过去一周的用量，剩余空间约可用 {0:N0} 天。|依過去一週的用量，剩餘空間約可用 {0:N0} 天。|При темпе последней недели места хватит примерно на {0:N0} дн.|過去1週間の保存量に基づく残りの目安は約{0:N0}日です。
+d13.state|Status|状态|狀態|Состояние|状態
+d13.disk|Photo storage|照片占用空间|相片使用空間|Объём фото|写真の容量
+d13.activity|Activity today|今日变化率|今日變化率|Активность сегодня|今日の変化率
+d13.loading|Reading history…|正在读取记录…|正在讀取記錄…|Загрузка истории…|履歴を読み込み中…
+d13.indexing|Updating archive index…|正在更新存档索引…|正在更新封存索引…|Обновление индекса…|アーカイブの索引を更新中…
+d13.readError|Archive history is unavailable.|无法读取归档记录。|無法讀取封存記錄。|История архива недоступна.|アーカイブの履歴を読み込めません。
+d13.photos|Saved|已保存|已儲存|Сохранено|保存
+d13.skips|Skipped|已跳过|已略過|Пропущено|スキップ

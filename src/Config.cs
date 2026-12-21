@@ -12,7 +12,7 @@ using Microsoft.Win32;
 using static Viktor.UI;
 namespace Viktor;
 public partial class Shell {
-    readonly int[] intervals={10,30,60,300,600,1800,3600};
+    readonly int[] intervals={2,5,10,15,30,60,300,600,1800,3600};
     readonly Dictionary<string,List<string>> formats=new();
     static string Interval(int s)=>s%3600==0?s/3600+" "+T("hours"):s%60==0?s/60+" "+T("mins"):s+" "+T("secs");
     string MaxFor(CameraConfig c)=>formats.GetValueOrDefault(c.Key)?.FirstOrDefault()??"";
@@ -55,6 +55,28 @@ public partial class Shell {
         var rot=Combo(new[]{"0°","90°","180°","270°"},c.Rotate/90);
         var mirror=Check("mirror",c.FlipX);var flip=Check("flip",c.FlipY);
         var smart=new SmartPanel(c,()=>engine.Jobs.GetValueOrDefault(c.Key));
+        AdaptivePanel adaptive=null!;
+        CameraScene? Snapshot(){
+            if(!int.TryParse(seconds.Text,out var sec)||sec<2||sec>86400 || !int.TryParse(q.Text,out var quality)||quality<1||quality>100){
+                Warn("invalid");return null;
+            }
+            if(!smart.TryRead(out var options)||!adaptive.TryRead(out var speed,out var health))return null;
+            return new(){Seconds=sec,Quality=quality,Smart=options,Adaptive=speed,Health=health};
+        }
+        void LoadScene(CameraScene scene,bool builtin){
+            var options=(scene.Smart??new()).Copy();
+            if(builtin){
+                if(!smart.TryRead(out var existing))return;
+                options.Regions=existing.Regions;
+                if(options.Denoise==existing.Denoise && options.IgnoreLighting==existing.IgnoreLighting && options.Local==existing.Local)
+                    options.Calibration=existing.Calibration;
+            }
+            int idx=Array.IndexOf(intervals,scene.Seconds);
+            interval.SelectedIndex=idx>=0?idx:intervals.Length;
+            seconds.Text=scene.Seconds.ToString();q.Text=scene.Quality.ToString();
+            smart.SetOptions(options);adaptive.SetOptions(scene.Adaptive??new(),scene.Health??new());
+        }
+        adaptive=new AdaptivePanel(c,Snapshot,LoadScene,()=>engine.Jobs.GetValueOrDefault(c.Key)?.RetryNow());
         var begin=Input(Hm(c.Start));var end=Input(Hm(c.End));
         var week=new WrapPanel();var days=new CheckBox[7];
         for(int j=1;j<=7;j++){int n=j%7;var box=new CheckBox{Content=CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)n),IsChecked=(c.Week&(1<<n))!=0,Margin=new Thickness(0,0,16,0)};days[n]=box;week.Children.Add(box);}
@@ -64,7 +86,7 @@ public partial class Shell {
             if(!int.TryParse(seconds.Text,out int sec)||sec<2||sec>86400||!int.TryParse(q.Text,out int quality)||quality<1||quality>100||
                 mask==0||
                 !ParseTime(begin.Text,out int start)||!ParseTime(end.Text,out int stop)){Warn("invalid");return;}
-            if(!smart.TryRead(out var options))return;
+            if(!smart.TryRead(out var options)||!adaptive.TryRead(out var speed,out var health))return;
             var res=sizes.SelectedIndex>0?sizes.SelectedItem?.ToString()??"":"";
             CapturePolicy.UpdateGeometry(options,c,rot.SelectedIndex*90,mirror.IsChecked==true,flip.IsChecked==true,res);
             working=true;IsEnabled=false;
@@ -74,6 +96,7 @@ public partial class Shell {
                 c.Quality=quality;c.Resolution=res;c.Mode=mode.SelectedIndex;c.Seconds=sec;c.Week=mask;c.Start=start;c.End=stop;
                 c.Enabled=enabled.IsChecked==true;c.Rotate=rot.SelectedIndex*90;c.FlipX=mirror.IsChecked==true;c.FlipY=flip.IsChecked==true;
                 c.Smart=options;c.ReviewSensitivity=false;
+                c.Adaptive=speed;c.HealthOptions=health;c.Scenes=adaptive.Scenes;
                 if(!Hub.Cameras.Any(v=>v.Enabled))Hub.S.Running=false;
                 Hub.Save();Hub.Log(c.Name+" • "+T("applied"));Navigate(1);Feedback();
             }finally{IsEnabled=true;working=false;if(!exiting)engine.Start();}
@@ -86,6 +109,7 @@ public partial class Shell {
         if(c.ReviewSensitivity)controls.Children.Add(new Border{Margin=new Thickness(0,14,0,0),Padding=new Thickness(14,10,14,10),Background=BrushOf("Soft"),CornerRadius=new CornerRadius(8),Child=Text(T("sc.migrated"),13,false,"Accent")});
         smart.Margin=new Thickness(0,15,0,0);
         controls.Children.Add(smart);
+        controls.Children.Add(adaptive);
         var image=Card(Stack(12,Text(T("image"),18,true),Row((Field("quality",q),1),(Field("rotate",rot),1)),Row((mirror,1),(flip,1))));
         image.Margin=new Thickness(0,15,0,0);controls.Children.Add(image);
         root.Children.Add(Scroll(controls));return root;
@@ -104,13 +128,17 @@ public partial class Shell {
             if(!Path.IsPathFullyQualified(root.Text.Trim())||!int.TryParse(keep.Text,out int days)||days<0||days>36500||
                 !Number(cap.Text,out double limit)||!Number(reserve.Text,out double min)){Warn("badDisk");return;}
             string path=Path.TrimEndingDirectorySeparator(Path.GetFullPath(root.Text.Trim()));
-            if(clean.IsChecked==true && (!s.Cleanup||days!=s.KeepDays||limit!=s.LimitGB||path!=s.Root)&&
+            bool cleanup=clean.IsChecked==true;
+            if(cleanup && (!s.Cleanup||days!=s.KeepDays||limit!=s.LimitGB||path!=s.Root)&&
                 MessageBox.Show(this,T("confirmClean"),Title,MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-            Directory.CreateDirectory(path);
-            working=true;IsEnabled=false;
+            working=true;
             try{
+                await Task.Run(()=>Directory.CreateDirectory(path));
+                if(exiting||Hub.VideoBusy||maintenance){if(!exiting)Warn("wait");return;}
+                IsEnabled=false;
                 await engine.Stop();
-                lock(Hub.Disk){s.Root=path;s.KeepDays=days;s.ReserveGB=min;s.LimitGB=limit;s.Cleanup=clean.IsChecked==true;Hub.Stats=null;}
+                if(s.Root!=path){archiveTask?.Cancel();indexStatus="";s.LastReport=default;}
+                lock(Hub.Disk){s.Root=path;s.KeepDays=days;s.ReserveGB=min;s.LimitGB=limit;s.Cleanup=cleanup;Hub.Stats=null;}
                 Hub.Save();nextSweep=default;Navigate(4);Feedback();
             }finally{working=false;IsEnabled=true;if(!exiting)engine.Start();}
         },true);
@@ -149,7 +177,7 @@ public partial class Shell {
             var st=Hub.Stats;
             stats.Text=st!=null?$"{st.Count:N0} "+T("photos")+"   ·   "+Hub.Size(st.Bytes)+"   ·   "+Hub.Size(st.Free)+" "+T("free"):T("awaitScan");
             var enabled=Hub.Cameras.Where(c=>c.Enabled).ToList();
-            var total=enabled.Sum(c=>Daily(c,c.Seconds)*System.Numerics.BitOperations.PopCount((uint)c.Week)/7);
+            var total=enabled.Sum(c=>Daily(c,c.Adaptive.Enabled?Math.Max(2,engine.Jobs.GetValueOrDefault(c.Key)?.CurrentSeconds??c.Seconds):c.Seconds)*System.Numerics.BitOperations.PopCount((uint)c.Week)/7);
             double usable=st==null?0:Math.Max(0,Math.Min(st.Free-s.ReserveGB*1e9,s.LimitGB>0?s.LimitGB*1e9-st.Bytes:double.MaxValue));
             eta.Text=total>0&&enabled.All(c=>Average(c)>0)?T("combined")+"   "+Hub.Size(total)+" / "+T("day")+(st!=null?"    ·    "+Math.Floor(usable/total).ToString("N0")+" "+T("remaining"):""):"";
         };
@@ -177,15 +205,18 @@ public partial class Shell {
         var s=Hub.S;var language=Combo(Names,Math.Max(0,Array.IndexOf(Codes,s.Language)));
         var theme=Combo(new[]{T("system"),T("light"),T("dark")},s.Theme);
         var startup=Check("startup",s.Startup);var awake=Check("awake",s.Awake);
+        var warnings=Check("ix.alerts",s.NotifyIssues);var reports=Check("ix.daily",s.NotifySummary);
         var save=Btn(T("apply"),()=>{
             if(Hub.VideoBusy){Warn("wait");return;}
             s.Language=Codes[language.SelectedIndex];s.Theme=theme.SelectedIndex;
             s.Awake=awake.IsChecked==true;s.Startup=startup.IsChecked==true;
+            s.NotifyIssues=warnings.IsChecked==true;s.NotifySummary=reports.IsChecked==true;
             if(s.Configured)Hub.SetStartup();Hub.Save();Build();CreateTray();Update();Feedback();
         },true);
         return Scroll(Stack(18,Header("settings",save),
           Card(Stack(15,Text(T("appearance"),18,true),Row((Field("language",language),1),(Field("theme",theme),1)))),
-          Card(Stack(12,Text(T("background"),18,true),startup,awake,Text(T("trayNote"),13,false,"Muted"))),
+          Card(Stack(12,Text(T("background"),18,true),startup,awake,warnings,reports,Text(T("trayNote"),13,false,"Muted"))),
+          ArchiveTools(),
           UpdateCard(),
           Card(Stack(11,Text(Hub.Title+"   "+typeof(Shell).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,18,true),Text("© 2026  "+Hub.Author),Text(T("privacy"),13,false,"Muted"),Row((Btn(T("notices"),()=>Hub.Explore(Path.Combine(AppContext.BaseDirectory,"Notices"))),1),(Btn(T("exit"),async ()=>await Quit()),1))))));
     }

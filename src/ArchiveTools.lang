@@ -1,0 +1,20 @@
+ix.sidebar|Toggle sidebar|展开或收起侧边栏|展開或收合側邊欄|Свернуть или развернуть меню|サイドバーの表示を切り替える
+ix.retry|Retry now|立即重试|立即重試|Повторить|再試行
+ix.continuous|Adaptive · Continuous|自适应 · 持续分析|自適應 · 持續分析|Адаптивно · Непрерывно|自動調整 · 常時分析
+ix.interval|Adaptive · Periodic|自适应 · 间歇检查|自適應 · 間歇檢查|Адаптивно · По интервалу|自動調整 · 定期確認
+ix.normal|Capture resumed normally.|拍摄已恢复正常。|拍攝已恢復正常。|Съёмка восстановлена.|正常な撮影に戻りました。
+ix.space|Only {0} free. Less than 1 GB remains above the configured reserve.|仅剩 {0} 可用空间，距离预留空间不足 1 GB。|只剩 {0} 可用空間，距離保留空間不足 1 GB。|Свободно {0}. До границы резерва осталось менее 1 ГБ.|空き容量は {0} です。確保したい容量まであと 1 GB 未満です。
+ix.summary|{0:d} · {1:N0} photos ({3}) · {2:N0} skipped · {4} saved|{0:d} · 已拍摄 {1:N0} 张（{3}）· 跳过 {2:N0} 张 · 节省 {4}|{0:d} · 已拍攝 {1:N0} 張（{3}）· 略過 {2:N0} 張 · 節省 {4}|{0:d} · Снимков {1:N0} ({3}) · Пропущено {2:N0} · Сэкономлено {4}|{0:d} · 写真 {1:N0} 枚（{3}）· スキップ {2:N0} 枚 · 節約 {4}
+ix.alerts|Show Windows notifications for camera and storage issues|摄像头或存储出现问题时显示 Windows 通知|攝影機或儲存空間發生問題時顯示 Windows 通知|Уведомления Windows о проблемах с камерой или диском|カメラや保存先の問題を Windows 通知で知らせる
+ix.daily|Notify me of the previous day’s capture summary|通过通知显示前一天的拍摄摘要|透過通知顯示前一天的拍攝摘要|Показывать сводку за предыдущий день|前日の撮影結果を通知する
+ix.title|Local photo index|本地照片索引|本機相片索引|Локальный индекс снимков|ローカル写真インデックス
+ix.analyze|Analyze archive|分析整个归档|分析整個封存檔|Анализировать архив|アーカイブを解析
+ix.cancel|Stop analysis|停止分析|停止分析|Остановить анализ|解析を停止
+ix.hint|The index stays on this PC. Playback analyzes older photos as you open each day. Analyze the archive to fill in missing activity scores for all dates. This can take time on network drives. Original photos stay unchanged.|索引仅保存在本机。回放时会按日期分析旧照片，也可一次补全所有日期的画面变化分数。网络驱动器可能需要较长时间，原始照片不会被修改。|索引只保存在本機。回放時會按日期分析舊相片，也可一次補齊所有日期的畫面變化分數。網路磁碟機可能需要較長時間，原始相片不會被修改。|Индекс хранится на этом компьютере. При просмотре анализируются снимки выбранного дня. Можно рассчитать недостающие оценки для всех дат. На сетевом диске это может занять время. Оригиналы сохраняются без изменений.|インデックスはこの PC に保存されます。過去の写真は再生時に日ごとに解析します。全日分の未計算の変化スコアもまとめて解析できます。ネットワークドライブでは時間がかかります。元の写真は変更されません。
+ix.progress|Day {0} of {1} · {2}%|第 {0} 天，共 {1} 天 · {2}%|第 {0} 天，共 {1} 天 · {2}%|День {0} из {1} · {2}%|{1} 日中 {0} 日目 · {2}%
+ix.ready|Automatic indexing is on.|已开启自动索引。|已啟用自動索引。|Автоматическая индексация включена.|自動インデックス作成が有効です。
+ix.scanning|Updating the photo index…|正在更新照片索引…|正在更新相片索引…|Обновление индекса…|インデックスを更新中…
+ix.done|Archive analysis complete.|归档分析完成。|封存檔分析完成。|Анализ архива завершён.|解析が完了しました。
+ix.paused|Analysis stopped. Completed scores are saved.|已停止分析，已完成的结果已保存。|已停止分析，已完成的結果已儲存。|Анализ остановлен. Готовые оценки сохранены.|解析を停止しました。計算済みのスコアを保存しました。
+ix.problem|The local index is unavailable.|本地索引暂不可用。|本機索引暫時無法使用。|Локальный индекс недоступен.|ローカルインデックスを利用できません。
+ix.recovered|Damaged index set aside. Photo metadata will be rebuilt from the archive.|损坏的索引已另存，将根据归档重建照片信息。|已另存損壞的索引，將依封存檔重建相片資訊。|Повреждённый индекс отложен. Данные будут восстановлены из архива.|破損したインデックスを退避しました。アーカイブから写真情報を再構築します。
