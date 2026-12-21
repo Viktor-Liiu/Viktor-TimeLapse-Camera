@@ -59,7 +59,8 @@ public partial class Shell {
     }
 }
 class Verify {
-    [STAThread] public static void Main(){
+    [STAThread] public static void Main(string[] args){
+        if(StudioWorker.TryRun(args))return;
         var app=new Application();app.ShutdownMode=ShutdownMode.OnExplicitShutdown;
         app.Startup+=async(_,_)=>{try{await Check();app.Shutdown(0);}catch(Exception e){Console.Error.WriteLine(e);app.Shutdown(1);}};
         Environment.ExitCode=app.Run();
@@ -140,14 +141,7 @@ class Verify {
                 "scan does not block capture or double-count concurrent saves");
         }
         var all=Hub.Photos(t,t.AddHours(1));var mp4=Path.Combine(folder,"QA.mp4");
-        var options=new ExportSettings();
-        Assert(Movie.Filter(all,options,cams,null,CancellationToken.None).Count==20,"keep all by default");
-        options.SmartExport=true;
-        var reduced=await Task.Run(()=>Movie.Filter(all,options,cams,null,CancellationToken.None));
-        Assert(reduced.Count==2&&reduced.Select(x=>x.CameraKey).Distinct().Count()==2,"independent export cameras");
-        await Movie.EncodeAsync(reduced,options,Path.Combine(folder,"Filtered.mp4"),false,new Progress<double>(),CancellationToken.None);
-        Assert(all.All(x=>File.ReadAllBytes(x.Path).SequenceEqual(jpg)),"filtering preserves all originals");
-        await Movie.EncodeAsync(all,new ExportSettings{Timestamp=true,Seconds=2,Rate=24},mp4,false,new Progress<double>(),CancellationToken.None);
+        await StudioTests.Run(folder,t,jpg,cams,mp4);
         Assert(File.Exists(mp4)&&File.ReadAllBytes(first=all[0].Path).SequenceEqual(jpg),"export and unchanged original");
         foreach(string language in UI.Codes)foreach(int theme in new[]{1,2}){
             Hub.S.Language=language;Hub.S.Theme=theme;shell.Build();

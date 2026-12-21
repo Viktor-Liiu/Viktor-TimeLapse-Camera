@@ -1,0 +1,31 @@
+ef.frame|Framing|画面构图|畫面構圖|Кадрирование|構図
+ef.aspect|Aspect ratio|画幅比例|畫面比例|Соотношение сторон|縦横比
+ef.original|Original aspect|原始比例|原始比例|Как у оригинала|元の縦横比
+ef.width|Width (px)|宽度（像素）|寬度（像素）|Ширина (пикс.)|幅（px）
+ef.height|Height (px)|高度（像素）|高度（像素）|Высота (пикс.)|高さ（px）
+ef.focusX|Horizontal crop position (%)|水平裁剪位置（%）|水平裁切位置（%）|Положение по горизонтали (%)|水平位置（%）
+ef.focusY|Vertical crop position (%)|垂直裁剪位置（%）|垂直裁切位置（%）|Положение по вертикали (%)|垂直位置（%）
+ef.flicker|Exposure smoothing|防闪烁|防閃爍|Устранение мерцания|フリッカー軽減
+ef.off|Off|关闭|關閉|Выкл.|オフ
+ef.auto|Automatic|自动|自動|Автоматически|自動
+ef.light|Light|轻度|輕度|Слабое|弱
+ef.standard|Standard|标准|標準|Стандартное|標準
+ef.strong|Strong|强力|強效|Сильное|強
+ef.strength|Strength (%)|强度（%）|強度（%）|Интенсивность (%)|強度（%）
+ef.radius|Frames analyzed on each side|前后各分析帧数|前後各分析影格數|Кадров с каждой стороны|前後の解析枚数
+ef.stable|Stabilization|画面防抖|畫面防震|Стабилизация|手ブレ補正
+ef.onStable|Stabilize position and rotation|校正平移与轻微旋转|校正位移與輕微旋轉|Сглаживать сдвиг и поворот|位置と回転を補正
+ef.autoCrop|Crop exposed edges|自动裁剪黑边|自動裁切黑邊|Обрезать пустые края|余白を自動で切り抜く
+ef.cropMax|Maximum crop per dimension (%)|宽高最大裁剪比例（%）|寬高最大裁切比例（%）|Предельная обрезка по каждой оси (%)|幅・高さの最大切り抜き率（%）
+ef.color|Color and detail|色彩与细节|色彩與細節|Цвет и детализация|色とディテール
+ef.white|Automatic white balance|自动白平衡|自動白平衡|Автобаланс белого|自動ホワイトバランス
+ef.bright|Brightness|亮度|亮度|Яркость|明るさ
+ef.contrast|Contrast|对比度|對比度|Контраст|コントラスト
+ef.saturation|Saturation|饱和度|飽和度|Насыщенность|彩度
+ef.temp|Temperature|色温|色溫|Цветовая температура|色温度
+ef.tint|Tint|色调|色調|Оттенок|色かぶり補正
+ef.highlights|Highlights|高光|高光|Светлые тона|ハイライト
+ef.shadows|Shadows|阴影|陰影|Тени|シャドウ
+ef.sharp|Sharpening|锐化|銳利化|Резкость|シャープネス
+ef.noise|Noise reduction|降噪|降噪|Подавление шума|ノイズ低減
+ef.reset|Reset color and detail|重置色彩与细节|重設色彩與細節|Сбросить цвет и детализацию|色とディテールをリセット

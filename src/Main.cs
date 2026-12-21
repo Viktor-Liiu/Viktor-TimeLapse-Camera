@@ -17,6 +17,7 @@ using static Viktor.UI;
 namespace Viktor;
 public static class Program {
     [STAThread]public static void Main(string[] args){
+        if(StudioWorker.TryRun(args))return;
         using var active=new Mutex(true,@"Local\ViktorTimeLapse.1",out var fresh);
         using var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\ViktorTimeLapse.Open");
         if(!fresh){signal.Set();return;}
@@ -141,19 +142,20 @@ public partial class Shell : Window {
         menu?.Dispose();trayIcon?.Dispose();trayIcon=null;
     }
     public void Reveal(){Show();WindowState=WindowState.Normal;Activate();if(page==2)playback?.Refresh();}
-    void HideToTray(){engine.Release();playback?.Stop();Hide();}
+    void HideToTray(){engine.Release();playback?.Stop();export?.SuspendPreview();Hide();}
     async Task Quit(){
         if(exiting)return;
         if(Hub.VideoBusy && MessageBox.Show(this,T("cancelVideo"),Hub.Title,MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
         exiting=true;clock.Stop();archiveTask?.Cancel();SystemEvents.PowerModeChanged-=Power;
-        DisposeTray();ExportPage.CancelAll();playback?.Stop();SetThreadExecutionState(0x80000000);
+        DisposeTray();ExportPage.CancelAll();export?.DisposePreview();playback?.Stop();SetThreadExecutionState(0x80000000);
         await Task.WhenAny(Task.WhenAll(engine.Stop(),ExportPage.WaitForIdleAsync()),Task.Delay(8000));
         if(Hub.S.Configured)Hub.Save();Application.Current.Shutdown();
     }
     public void Build(){
         Apply();Language=System.Windows.Markup.XmlLanguage.GetLanguage(Hub.S.Language);
         Background=BrushOf("Bg");Foreground=BrushOf("Ink");
-        playback?.Stop();playback=null;export=new();
+        playback?.Stop();playback=null;export?.DisposePreview();export=new();
+        export.Notify=text=>tray?.ShowBalloonTip(5000,Hub.Title,text,Forms.ToolTipIcon.Info);
         var side=new DockPanel{Margin=new Thickness(12,18,12,17)};
         var logo=new Image{Source=Icon,Width=38,Height=38};RenderOptions.SetBitmapScalingMode(logo,BitmapScalingMode.HighQuality);
         var mark=new Border{Background=BrushOf("Brand"),CornerRadius=new CornerRadius(10),Padding=new Thickness(3),Child=logo};

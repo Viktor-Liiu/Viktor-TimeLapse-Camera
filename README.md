@@ -1,26 +1,26 @@
-# Viktor's TimeLapse Camera 1.3
+# Viktor's TimeLapse Camera 1.4
 
 A free Windows app that turns webcam photos into a time-lapse. Set a schedule for each camera, find a moment on the timeline, then export an MP4. Your original JPEGs stay in ordinary folders you can open in File Explorer.
 
-**New in 1.3** · Use the [activity timeline](#find-a-moment-and-make-a-video) to jump to a change or compare photos from different days. Set a [scene preset](#tune-the-interval-to-the-scene), let a camera adjust its interval, and check several cameras from the [dashboard and multi-camera view](#monitor-a-shoot).
+**New in 1.4** · [Preview a short sequence](#preview-and-export-a-video) before encoding. Drag the divider to compare the original with your crop, exposure smoothing, stabilization and watermarks. Choose a preset, adapt the playback speed to movement or [queue separate videos by date and camera](#batch-and-scheduled-exports).
 
-**[Download 1.3 for Windows x64](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.3/ViktorTimeLapse-1.3-Setup.exe)** · [Install or upgrade](#install-and-take-your-first-photo) · [Release notes](docs/RELEASE-1.3.md) · [Build from source](#build-from-source) · [All releases](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases)
+**[Download 1.4 for Windows x64](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.4/ViktorTimeLapse-1.4-Setup.exe)** · [Install or upgrade](#install-and-take-your-first-photo) · [Release notes](docs/RELEASE-1.4.md) · [Build from source](#build-from-source) · [All releases](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases)
 
-[![Dark theme playback showing a sunrise over Lake McDonald, a calendar of available photos and a selected three-hour time range](docs/screenshots/playback.png)](docs/screenshots/playback.png)
+[![Video export with a draggable before and after comparison, a luminance chart and MP4 settings](docs/screenshots/export.png)](docs/screenshots/export.png)
 
 ## Install and take your first photo
 
-**Already using the app?** Finish any active video export, open **Settings → Software updates → Check now** and approve the download and restart. You can also update manually without uninstalling the previous version.
+**Already using the app?** Finish any active video export, open **Settings → Software updates → Check now** and approve the download and restart. You can also update manually without uninstalling the previous version. The installer includes FFmpeg and the .NET runtime. No separate codec download or PATH setup is required.
 
-1. Download [ViktorTimeLapse-1.3-Setup.exe](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.3/ViktorTimeLapse-1.3-Setup.exe) from the [1.3 release](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/tag/v1.3) or [build it from source](#build-from-source).
+1. Download [ViktorTimeLapse-1.4-Setup.exe](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.4/ViktorTimeLapse-1.4-Setup.exe) from the [1.4 release](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/tag/v1.4) or [build it from source](#build-from-source).
 2. For a new installation select **Install**. For an upgrade, finish any exports, choose **Exit** from the tray menu, then run the installer and select **Update**. The installer includes .NET and FFmpeg. Your camera settings and photo folders carry over. Capture pauses while the app is closed.
 3. Open **Viktor's TimeLapse Camera** from the Start menu. In **Storage**, choose your photo folder. In **Cameras**, choose a device, interval and schedule. Select **Save changes** on each page.
 4. In **Capture**, use **Preview** to check the framing. Choose **Capture now** for one photo or **Start** to begin scheduled capture.
 
-> **Windows SmartScreen** may show an unknown publisher warning for this unsigned installer. Compare its SHA-256 hash with the entry in [SHA256SUMS.txt](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.3/SHA256SUMS.txt) before installation. If the hashes differ, discard the file.
+> **Windows SmartScreen** may show an unknown publisher warning for this unsigned installer. Compare its SHA-256 hash with the entry in [SHA256SUMS.txt](https://github.com/Viktor-Liiu/Viktor-TimeLapse-Camera/releases/download/v1.4/SHA256SUMS.txt) before installation. If the hashes differ, discard the file.
 
 ```powershell
-Get-FileHash .\ViktorTimeLapse-1.3-Setup.exe -Algorithm SHA256
+Get-FileHash .\ViktorTimeLapse-1.4-Setup.exe -Algorithm SHA256
 ```
 
 On a fresh install, scheduled capture waits for you to press **Start**. The first use of **Start** or **Capture now** applies the Windows sign-in preference, which is on by default. You can turn it off in **Settings** before your first photo. Closing the window leaves the app in the system tray. Right-click the tray icon to pause capture or choose **Exit**.
@@ -63,7 +63,7 @@ In **Cameras → Scene presets**, choose **Sunrise / sunset**, **Plants**, **Art
 
 | Your goal | What to enable | What happens to the archive |
 | --- | --- | --- |
-| Keep every scheduled photo and decide later | **Video export → Skip similar photos** | All JPEGs stay available for playback and future exports. |
+| Keep every scheduled photo and decide later | **Video export → Speed and filtering → Skip similar photos** | All JPEGs stay available for playback and future exports. |
 | Save disk space while shooting | **Cameras → Smart Capture → Enable for this camera** | The app skips writing similar frames. You cannot recover skipped photos later. |
 | Save disk space and trim the remaining pauses | Both options | The video filter works with the photos that made it into the archive. |
 
@@ -88,17 +88,46 @@ The detector compares structural similarity (SSIM) across an 8 × 6 grid. The sc
 4. Choose **Compare A/B** to pin the current photo. Move to another time or date for a side-by-side comparison.
 5. Choose **Set start**, **Set end**, then **Export video** to carry that selection into the editor.
 
-| [Video export](docs/screenshots/export.png) | [Storage estimates](docs/screenshots/storage.png) |
+| [Playback](docs/screenshots/playback.png) | [Storage estimates](docs/screenshots/storage.png) |
 | --- | --- |
-| [![Video export with Smart export, a three-hour selection and MP4 settings](docs/screenshots/export.png)](docs/screenshots/export.png) | [![Dark theme storage page showing Smart Capture savings, ten intervals and storage limits](docs/screenshots/storage.png)](docs/screenshots/storage.png) |
+| [![Playback with calendar shading, a change timeline and a three-hour selection](docs/screenshots/playback.png)](docs/screenshots/playback.png) | [![Dark theme storage page showing Smart Capture savings, ten intervals and storage limits](docs/screenshots/storage.png)](docs/screenshots/storage.png) |
 
-One photo per minute for 12 hours gives **720 photos**, or **24 seconds of video at 30 fps**. Choose a target length to distribute frames evenly, or leave the length at zero and take every Nth photo.
+## Preview and export a video
 
-- Select one camera or combine photos from all cameras in time order. You can repeat a daily time window across several dates.
-- Enable **Skip similar photos** and select **Analyze photos** to see how many frames would remain and how long the video would be. Each camera has its own reference photo. The first photo from each camera passes the filter. You can reuse its current regions if the archived photos have the same framing.
-- Export checks the archive again, filters similar photos, then applies the frame step or target length. A fixed duration can repeat frames. Smart export has its own sensitivity, noise and lighting controls and works on photos taken before 1.2.
-- Choose H.264 or H.265, 15–60 fps, three quality levels and original size, 4K, 1080p or 720p. An optional date and time overlay appears only on the video.
-- Turn on daily, weekly or monthly export to create a separate MP4 for each camera after the period ends. Automatic export is off by default. It writes to `Videos` in your archive.
+1. In **Video export → Photos and MP4**, choose dates, times and a camera. Combine cameras in capture order or repeat a daily time window across several dates.
+2. Choose a preset. **Recommended** starts at 1080p, 30 fps and H.264. Other presets include 4K, smooth 60 fps, smaller H.265 files, vertical 9:16 and original size. Fine-tune resolution, frame rate and quality using **Custom**.
+3. Use the menu above the settings to switch between speed, image adjustments, watermarks and scheduling. **Save settings** saves the current export options and schedule.
+4. Move **Segment start** and choose **Quick preview** for a smaller sample or **High-quality preview** for every frame of the selected segment. The preview spans up to five seconds. Drag the divider to compare, or switch to the original or processed view. The graph shows sampled luminance before and after exposure smoothing. Refresh the preview after changing settings.
+5. Review the frame count, duration and approximate file size. Select **Export MP4** to choose a destination. The preview uses temporary JPEGs up to 1920 pixels on the long side. Final detail and file size depend on the selected encoder and scene.
+
+| [Image and crop](docs/screenshots/effects.png) | [Watermark layers](docs/screenshots/watermarks.png) |
+| --- | --- |
+| [![Exposure smoothing and stabilization controls with a before and after comparison](docs/screenshots/effects.png)](docs/screenshots/effects.png) | [![Day and time overlay with a draggable position and nine anchors](docs/screenshots/watermarks.png)](docs/screenshots/watermarks.png) |
+
+### Choose a pace
+
+One photo per minute for 12 hours gives **720 photos**, or **24 seconds of video at 30 fps**. In **Speed and filtering**, leave target length at zero to take every Nth photo. A positive duration distributes frames across the requested time and can repeat photos.
+
+- **Skip similar photos** compares each camera separately. The first photo from each camera is retained. Reuse detection regions when the framing matches. Choose **Analyze photos** for the filtered count and duration. The app rechecks the archive at export.
+- **Adapt speed to motion** gives quiet frames less time and active scenes more time. Still, slight, normal and strong motion use relative speeds of 16×, 4×, 1× and 0.5×. Set a target duration to fit these proportions into a fixed length.
+
+### Adjust the image
+
+- **Framing** keeps the original aspect ratio or crops to 16:9, 9:16, 1:1, 4:3, 21:9 or custom dimensions. Move the horizontal and vertical crop positions to keep the subject in view. Preset resolutions bound the frame. Custom dimensions override the resolution menu and are rounded to even pixels for video.
+- **Exposure smoothing** reduces flicker while following gradual lighting changes. Start with Automatic or choose Light, Standard, Strong or Custom. Custom lets you adjust strength and the number of neighboring photos.
+- **Stabilization** corrects small shifts and rotations from a fixed camera. Limit the crop or disable automatic cropping to retain more of the edges. Large camera movements or scenes without distinct features may be left uncorrected.
+- **Color and detail** includes automatic white balance, brightness, contrast, saturation, temperature, tint, highlights, shadows, sharpening and noise reduction. Reset this section with one click.
+- **Watermarks** can show the date, time, camera, elapsed time, day number, photo number, text or a logo. Add layers, choose a font, color, outline, background and opacity, then drag the position marker or choose one of nine anchors. Save reusable templates. Logos are stored locally as PNGs up to 1024 pixels on the long side.
+
+### Batch and scheduled exports
+
+Select **Batch export** to split the selected range by day, camera or both. Batch files go to `Videos` inside your archive. In **Batch and schedule**, choose daily, weekly or monthly automatic export for a separate full-period video from each camera. Scheduling starts off.
+
+**Export queue** shows progress and remaining time. Pause, resume or cancel a job, retry after a failure and enable completion notifications. Each entry keeps the settings you chose when adding it. The queue runs one job at a time and stays active in the tray. Exiting the app cancels unfinished jobs. Save your preferred settings before closing.
+
+The app runs analysis and rendering in a separate, lower-priority process. It keeps photo paths and compact measurements in memory, then feeds frames to FFmpeg one at a time. Capture has priority. If automatic cleanup is enabled and a hard archive limit is reached, the configured retention rule still applies. An export that loses a required photo may need to be retried.
+
+Use **Test encoders** to check the selected codec with a short test encode. Automatic mode tries NVIDIA NVENC, Intel Quick Sync and AMD AMF, then falls back to CPU encoding when needed. Select CPU directly to avoid using the GPU. H.264 offers broad playback compatibility.
 
 ## Storage and privacy
 

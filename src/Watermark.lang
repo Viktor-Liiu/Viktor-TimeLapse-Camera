@@ -1,0 +1,57 @@
+wm.enabled|Watermark layers|水印图层|浮水印圖層|Слои водяного знака|透かしレイヤー
+wm.add|Add layer|添加图层|新增圖層|Добавить слой|レイヤー追加
+wm.empty|Add a timestamp, text or logo to the export.|可为导出的视频添加时间、文字或标志。|可為匯出的影片新增時間、文字或標誌。|Добавьте время, текст или логотип в видео.|書き出す動画に時刻、テキスト、ロゴを追加できます。
+wm.layer|Selected layer|所选图层|所選圖層|Выбранный слой|選択中のレイヤー
+wm.visible|Show this layer|显示此图层|顯示此圖層|Показывать слой|このレイヤーを表示
+wm.up|Move earlier in layer order|向前移动一层|在順序中往前移一層|Переместить раньше|重ね順を1つ前に移動
+wm.down|Move later in layer order|向后移动一层|在順序中往後移一層|Переместить позже|重ね順を1つ後に移動
+wm.remove|Remove layer|移除图层|移除圖層|Удалить слой|レイヤーを削除
+wm.datetime|Date and time|日期和时间|日期與時間|Дата и время|日付と時刻
+wm.date|Date|日期|日期|Дата|日付
+wm.time|Time|时间|時間|Время|時刻
+wm.camera|Camera name|摄像头名称|攝影機名稱|Название камеры|カメラ名
+wm.elapsed|Elapsed time|经过时间|經過時間|Прошедшее время|経過時間
+wm.day|Day number|拍摄天数|拍攝天數|День съёмки|撮影日数
+wm.dayclock|Day number and time|天数和拍摄时间|天數與拍攝時間|День съёмки и время|撮影日数と時刻
+wm.dayValue|Day {0}|第 {0} 天|第 {0} 天|День {0}|{0}日目
+wm.number|Photo number|照片序号|相片序號|Номер снимка|写真番号
+wm.text|Custom text|自定义文字|自訂文字|Свой текст|自由テキスト
+wm.logo|Image or logo|图片或标志|圖片或標誌|Изображение или логотип|画像またはロゴ
+wm.format|Date and time format|日期和时间格式|日期與時間格式|Формат даты и времени|日付と時刻の書式
+wm.badFormat|Invalid format. The default format will be used.|格式无效，将使用默认格式。|格式無效，將使用預設格式。|Неверный формат. Будет использован формат по умолчанию.|無効な書式です。既定の書式を使用します。
+wm.image|Choose image|选择图片|選擇圖片|Выбрать изображение|画像を選択
+wm.invalidLogo|This image could not be loaded. Choose a PNG, JPEG or BMP under 24 MB and 60 megapixels.|无法读取这张图片。请选择小于 24 MB 且不超过 6000 万像素的 PNG、JPEG 或 BMP 文件。|無法讀取這張圖片。請選擇小於 24 MB 且不超過 6000 萬像素的 PNG、JPEG 或 BMP 檔案。|Не удалось прочитать изображение. Выберите PNG, JPEG или BMP до 24 МБ и 60 мегапикселей.|画像を読み込めません。24 MB、6000万画素以下の PNG、JPEG、BMP を選んでください。
+wm.position|Position|位置|位置|Положение|位置
+wm.drag|Drag to place the layer or choose an anchor. Arrow keys fine-tune the position.|拖动以定位，或选择对齐点。方向键可微调位置。|拖曳以定位，或選擇對齊點。方向鍵可微調位置。|Перетащите слой или выберите точку привязки. Стрелки уточняют положение.|ドラッグまたは基準点の選択で配置します。矢印キーで微調整できます。
+wm.anchor0|Top left|左上|左上|Вверху слева|左上
+wm.anchor1|Top center|顶部居中|頂端置中|Вверху по центру|上中央
+wm.anchor2|Top right|右上|右上|Вверху справа|右上
+wm.anchor3|Middle left|左侧居中|靠左置中|Слева по центру|中央左
+wm.anchor4|Center|居中|置中|По центру|中央
+wm.anchor5|Middle right|右侧居中|靠右置中|Справа по центру|中央右
+wm.anchor6|Bottom left|左下|左下|Внизу слева|左下
+wm.anchor7|Bottom center|底部居中|底端置中|Внизу по центру|下中央
+wm.anchor8|Bottom right|右下|右下|Внизу справа|右下
+wm.style|Appearance|外观|外觀|Оформление|外観
+wm.font|Font|字体|字型|Шрифт|フォント
+wm.size|Font size at 1080p|1080p 时的字号|1080p 時的字級|Размер шрифта при 1080p|1080p での文字サイズ
+wm.bold|Bold|粗体|粗體|Полужирный|太字
+wm.color|Text color|文字颜色|文字顏色|Цвет текста|文字色
+wm.logoSize|Image size|图片大小|圖片大小|Размер изображения|画像サイズ
+wm.outline|Outline|描边|描邊|Обводка|縁取り
+wm.outlineColor|Outline color|描边颜色|描邊顏色|Цвет обводки|縁の色
+wm.lineSize|Outline width at 1080p|1080p 时的描边宽度|1080p 時的描邊寬度|Толщина обводки при 1080p|1080p での縁の幅
+wm.shadow|Drop shadow|投影|陰影|Тень|ドロップシャドウ
+wm.background|Background|背景|背景|Подложка|背景
+wm.bgColor|Background color|背景颜色|背景顏色|Цвет подложки|背景色
+wm.bgOpacity|Background opacity|背景不透明度|背景不透明度|Непрозрачность подложки|背景の不透明度
+wm.opacity|Layer opacity|图层不透明度|圖層不透明度|Непрозрачность слоя|レイヤーの不透明度
+wm.library|Watermark templates|水印模板|浮水印範本|Шаблоны водяных знаков|透かしテンプレート
+wm.templateName|Template name|模板名称|範本名稱|Название шаблона|テンプレート名
+wm.apply|Apply|应用|套用|Применить|適用
+wm.save|Save template|保存模板|儲存範本|Сохранить|保存
+wm.rename|Rename|重命名|重新命名|Переименовать|名前を変更
+wm.deleteTemplate|Delete template|删除模板|刪除範本|Удалить шаблон|テンプレートを削除
+wm.deleteAsk|Delete the selected watermark template?|删除选中的水印模板？|刪除所選的浮水印範本？|Удалить выбранный шаблон водяного знака?|選択した透かしテンプレートを削除しますか？
+wm.replaceAsk|Replace the saved template with these layers?|使用当前图层替换已保存的模板？|使用目前圖層取代已儲存的範本？|Заменить сохранённый шаблон текущими слоями?|保存済みのテンプレートを現在のレイヤーで置き換えますか？
+wm.duplicate|A template with that name already exists.|已有同名模板。|已有同名範本。|Шаблон с таким названием уже существует.|同じ名前のテンプレートがあります。

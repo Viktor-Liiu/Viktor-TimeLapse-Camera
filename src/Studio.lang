@@ -1,0 +1,48 @@
+st.video|Photos and MP4|照片与 MP4|照片與 MP4|Фото и MP4|写真と MP4
+st.motion|Speed and filtering|速度与筛选|速度與篩選|Скорость и отбор|速度と絞り込み
+st.effects|Image and crop|画面与裁剪|影像與裁剪|Изображение и кадр|画質と切り抜き
+st.watermark|Watermarks|水印|浮水印|Водяные знаки|透かし
+st.schedule|Batch and schedule|批量与计划|批次與排程|Пакеты и расписание|一括処理と予約
+st.preset|Export preset|导出预设|匯出預設|Профиль экспорта|書き出しプリセット
+st.recommended|Recommended|推荐|建議|Рекомендуемый|おすすめ
+st.high|High quality · 4K|高画质 · 4K|高畫質 · 4K|Высокое качество · 4K|高画質 · 4K
+st.smooth|Smooth · 60 fps|流畅 · 60 fps|流暢 · 60 fps|Плавное · 60 кадр/с|滑らか · 60 fps
+st.small|Small file · H.265|小文件 · H.265|小檔案 · H.265|Малый размер · H.265|小容量 · H.265
+st.social|Social media · 9:16|社交媒体 · 9:16|社群媒體 · 9:16|Соцсети · 9:16|SNS 向け · 9:16
+st.original|Original size · Very high quality|原始尺寸 · 超高画质|原始尺寸 · 超高畫質|Исходный размер · Максимум|元のサイズ · 最高画質
+st.encoder|Encoder|编码器|編碼器|Кодировщик|エンコーダー
+st.detect|Test encoders|检测编码器|測試編碼器|Проверить|動作確認
+st.detecting|Testing encoder|正在测试编码器|正在測試編碼器|Проверка кодировщика|エンコーダーを確認中
+st.available|Available encoders|可用编码器|可用編碼器|Доступные кодировщики|利用可能なエンコーダー
+st.cpuHint|Automatic tries hardware encoders first. CPU encoding takes over if a hardware encoder fails.|自动模式优先尝试硬件编码，失败后将改用 CPU 编码。|自動模式優先嘗試硬體編碼，失敗時改用 CPU 編碼。|Автовыбор сначала проверяет аппаратные кодировщики. При сбое используется ЦП.|自動設定ではハードウェアを優先し、使用できない場合は CPU でエンコードします。
+st.fallback|Hardware encoding failed. Switched to CPU.|硬件编码失败，已切换到 CPU。|硬體編碼失敗，已切換至 CPU。|Сбой аппаратного кодировщика. Выполнен переход на ЦП.|ハードウェア処理に失敗したため CPU に切り替えました。
+st.speed|Playback speed|播放速度|播放速度|Скорость видео|再生速度
+st.variable|Adapt speed to motion|根据画面变化自动变速|依畫面變化自動變速|Скорость по активности|動きに合わせて速度を調節
+st.speedHint|Still 16× · Slight movement 4× · Normal 1× · Strong movement 0.5×. A target duration redistributes frames to fit. Set it to 0 to use the photo step.|静止 16× · 轻微变化 4× · 正常 1× · 剧烈变化 0.5×。指定时长后会重新分配帧数，设为 0 则按照片步长取样。|靜止 16× · 輕微變化 4× · 正常 1× · 劇烈變化 0.5×。指定長度後會重新分配影格，設為 0 則依照片間隔取樣。|Покой 16× · Малое движение 4× · Обычное 1× · Сильное 0,5×. Кадры распределяются по заданной длине видео. При 0 применяется шаг отбора.|静止 16× · 小さな動き 4× · 通常 1× · 大きな動き 0.5×。長さを指定するとフレームを再配分し、0 の場合は指定間隔で写真を選びます。
+st.autoHint|Save your current export settings and schedule. At the end of each period, a separate video will cover all hours for each camera.|保存当前导出参数和计划。每个周期结束后，为每台摄像头分别导出包含全天照片的视频。|儲存目前匯出設定與排程。每個週期結束後，按攝影機分別匯出全天照片的影片。|Сохраните настройки экспорта и расписание. В конце периода для каждой камеры создаётся отдельное видео за все часы.|現在の書き出し設定と予約を保存します。期間の終了時に、カメラごとに全時間帯の動画を作成します。
+st.batch|Batch export|批量导出|批次匯出|Пакетный экспорт|一括書き出し
+st.batchHint|Split the selected range into separate MP4 files. Files go to Videos in your archive. Jobs run one at a time.|按所选方式将照片范围拆分为多个 MP4，保存到归档中的 Videos 文件夹。任务将逐个执行。|依所選方式將照片範圍分成多個 MP4，儲存至封存目錄中的 Videos 資料夾。工作會依序執行。|Разделите выбранный период на несколько MP4. Файлы сохраняются в папке Videos архива. Задания выполняются по очереди.|選択範囲を複数の MP4 に分割し、保存先の Videos フォルダーに出力します。処理は順番に行われます。
+st.byDate|One video per day|每天一个视频|每天一部影片|По дням|日ごと
+st.byCamera|One video per camera|每台摄像头一个视频|每台攝影機一部影片|По камерам|カメラごと
+st.byBoth|One video per day and camera|按日期和摄像头分别导出|按日期和攝影機分別匯出|По дням и камерам|日とカメラごと
+st.addBatch|Add batch to queue|添加批量任务|加入批次工作|Добавить в очередь|キューに一括追加
+st.queue|Export queue|导出队列|匯出佇列|Очередь|書き出しキュー
+st.noJobs|No exports in this session yet.|本次运行还没有导出任务。|本次執行尚無匯出工作。|В этом сеансе ещё нет заданий.|今回の書き出しはまだありません。
+st.waiting|Queued|等待中|等候中|В очереди|待機中
+st.pause|Pause|暂停|暫停|Пауза|一時停止
+st.paused|Paused|已暂停|已暫停|Пауза|一時停止中
+st.resume|Resume|继续|繼續|Продолжить|再開
+st.retry|Retry|重试|重試|Повторить|再試行
+st.clear|Clear history|清除记录|清除記錄|Очистить историю|履歴を消去
+st.left|About {0} left|预计还需 {0}|預計還需 {0}|Осталось около {0}|残り約 {0}
+st.frames|frames|帧|影格|кадр.|フレーム
+st.notify|Notify when exports finish|导出完成后通知我|匯出完成後通知我|Уведомлять о завершении экспорта|完了時に通知する
+st.finished|Exports completed {0} · Failed {1}|导出完成 {0} 项 · 失败 {1} 项|匯出完成 {0} 項 · 失敗 {1} 項|Готово {0} · Ошибок {1}|完了 {0} 件 · 失敗 {1} 件
+st.overwrite|Replace this existing video?|是否替换已有视频？|要取代現有影片嗎？|Заменить существующее видео?|この動画を上書きしますか？
+st.duplicate|This output is already in the queue. Choose another file name.|队列中已存在此输出文件，请更改文件名。|佇列中已有此輸出檔案，請更改檔名。|Файл уже в очереди. Выберите другое имя.|同名の出力先がキューにあります。別の名前を指定してください。
+st.analyzing|Analyzing photos|正在分析照片|正在分析照片|Анализ фотографий|写真を解析中
+st.previewing|Rendering preview|正在生成预览|正在產生預覽|Подготовка просмотра|プレビューを作成中
+st.changed|Settings changed. Refresh the preview.|设置已更改，请刷新预览。|設定已變更，請重新整理預覽。|Настройки изменены. Обновите просмотр.|設定が変わりました。プレビューを更新してください。
+st.large|The photo or output dimensions exceed the safe processing limit.|照片或输出尺寸超出处理上限。|照片或輸出尺寸超出處理上限。|Фотография или размер видео превышает допустимый предел.|写真または出力サイズが処理上限を超えています。
+st.exit|The export process stopped unexpectedly.|导出进程意外结束。|匯出程序意外結束。|Процесс экспорта неожиданно завершился.|書き出し処理が予期せず終了しました。
+st.timeout|The encoder did not finish in time.|编码器未能及时完成。|編碼器未能及時完成。|Время ожидания кодировщика истекло.|エンコーダーが時間内に完了しませんでした。

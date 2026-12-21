@@ -149,6 +149,34 @@ public static class Hub {
             Enumerable.Range(0,(to.Date-from.Date).Days+1).Select(i=>from.Date.AddDays(i)):DaysAt(root).Where(d=>d>=from.Date&&d<=to.Date);
         return dates.SelectMany(d=>ReadDay(root,d,cameraKey)).Where(s=>s.Time>=from&&s.Time<=to).OrderBy(s=>s.Time).ThenBy(s=>s.CameraKey).ToList();
     }
+    // Enumerate only matching archive photographs, a day at a time. The
+    // parent UI counts them without retaining a second list of paths.
+    internal static IEnumerable<Shot> ArchiveShots(string root,DateTime from,DateTime to,string camera,CancellationToken token){
+        token.ThrowIfCancellationRequested();
+        if(!Directory.Exists(root))throw new DirectoryNotFoundException(root);
+        var dates=(to.Date-from.Date).TotalDays<=31 && to>=from ?
+            Enumerable.Range(0,(to.Date-from.Date).Days+1).Select(i=>from.Date.AddDays(i)):
+            DayDirectories(root,token).Where(d=>d.Day>=from.Date&&d.Day<=to.Date).Select(d=>d.Day).Order();
+        foreach(var day in dates){
+            token.ThrowIfCancellationRequested();
+            var folder=DayPath(root,day);
+            try{
+                if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)continue;
+            }catch(Exception e) when(e is DirectoryNotFoundException or FileNotFoundException){
+                // A missing date is normal. A disconnected archive must fail
+                // so that the automatic export cursor can retry this period.
+                if(!Directory.Exists(root))throw new DirectoryNotFoundException(root);
+                continue;
+            }
+            foreach(var path in Directory.EnumerateFiles(folder,"*_VTC_*.jpg",IndexEntries)){
+                token.ThrowIfCancellationRequested();
+                var n=Path.GetFileName(path);
+                if(!ArchiveName(n,day,out var time)||time<from||time>to)continue;
+                string key=n.Substring(28,12);
+                if(camera==""||camera==key)yield return new(time,path,key);
+            }
+        }
+    }
     public static long Free(string root){
         if(!GetDiskFreeSpaceEx(root,out var free,out _,out _))throw new IOException(new System.ComponentModel.Win32Exception().Message);
         return (long)free;
@@ -255,13 +283,13 @@ public static class Hub {
 
     // The candidate may have changed since enumeration. Only unlink a matching
     // archive file under ordinary directories, never a redirected path.
-    static bool DeleteOldest(string root,ArchiveFile file){
+    static bool DeleteOldest(string root,ArchiveFile file,bool admittingPhoto=false){
         try{
             var info=new FileInfo(file.Path);
             for(var dir=info.Directory;dir!=null && !string.Equals(dir.FullName,root,StringComparison.OrdinalIgnoreCase);dir=dir.Parent)
                 if((dir.Attributes&FileAttributes.ReparsePoint)!=0)return false;
             if((info.Attributes&FileAttributes.ReparsePoint)!=0 || info.Length!=file.Length)return false;
-            if(VideoBusy || !S.Cleanup)return false;
+            if((VideoBusy&&!admittingPhoto) || !S.Cleanup)return false;
             File.Delete(file.Path);
             ArchiveIndex.Remove(root,file.Path);
         }catch(IOException e){Log(e.Message);return false;}
@@ -279,7 +307,7 @@ public static class Hub {
                 double limit=S.LimitGB*1e9;
                 if(limit>0 && jpeg.Length>limit)throw new IOException(UI.T("limit"));
                 bool over=limit>0 && known && usage!.Bytes+jpeg.Length>limit;
-                if(over && (!S.Cleanup || VideoBusy))throw new IOException(UI.T("limit"));
+                if(over && !S.Cleanup)throw new IOException(UI.T("limit"));
                 bool needsScan=limit>0 && (!known || (over && (oldest==null || activeScan!=null)));
                 if(!needsScan)return WritePhoto(root,c,stamp,jpeg,limit);
             }
@@ -313,8 +341,10 @@ public static class Hub {
                 if(File.Exists(file))throw new IOException(file);
                 int removed=0;
                 while(usage.Bytes+jpeg.Length>limit){
-                    if(VideoBusy || !S.Cleanup || oldest==null || !oldest.TryDequeue(out var item,out _))throw new IOException(UI.T("limit"));
-                    if(DeleteOldest(root,item))removed++;
+                    // Explicit hard quotas with cleanup enabled still apply while
+                    // exporting. Never drop a scheduled photo to keep an MP4 alive.
+                    if(!S.Cleanup || oldest==null || !oldest.TryDequeue(out var item,out _))throw new IOException(UI.T("limit"));
+                    if(DeleteOldest(root,item,true))removed++;
                 }
                 if(removed>0){
                     // The staged JPEG already occupies space. Preserve the same

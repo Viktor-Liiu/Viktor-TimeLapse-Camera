@@ -18,8 +18,8 @@ public static class UI {
     public static bool Dark;
     public static string T(string key)=>words.TryGetValue(key,out var v)?v[lang+1]:key;
     public static SolidColorBrush BrushOf(string key)=>(SolidColorBrush)Application.Current.Resources[key];
-    public static void Apply(){
-        lang=Math.Max(0,Array.IndexOf(Codes,Hub.S.Language));
+    public static void LoadLanguage(string language){
+        lang=Math.Max(0,Array.IndexOf(Codes,language));
         CultureInfo.CurrentCulture=CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(Codes[lang]);
         CultureInfo.DefaultThreadCurrentCulture=CultureInfo.DefaultThreadCurrentUICulture=CultureInfo.CurrentCulture;
         if(words.Count==0){
@@ -32,6 +32,9 @@ public static class UI {
                 }
             }
         }
+    }
+    public static void Apply(){
+        LoadLanguage(Hub.S.Language);
         Dark=Hub.S.Theme==2||Hub.S.Theme==0&&(int)(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1)??1)==0;
         var r=new ResourceDictionary();
         void Paint(string name,string day,string night){

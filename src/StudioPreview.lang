@@ -1,0 +1,21 @@
+sp.title|Export preview|导出预览|匯出預覽|Предпросмотр|書き出しプレビュー
+sp.view|Preview view|预览视图|預覽檢視|Режим просмотра|表示モード
+sp.wipe|Comparison|分割对比|分割比較|Сравнение|分割比較
+sp.original|Original|原始画面|原始畫面|Исходник|元の画像
+sp.result|Processed|处理后|處理後|Обработка|処理後
+sp.drag|Drag the divider or use the arrow keys to compare.|拖动分割线或使用方向键对比。|拖曳分隔線或使用方向鍵比較。|Переместите границу мышью или стрелками.|境界線をドラッグするか、矢印キーで比較します。
+sp.prev|Previous preview frame|上一预览帧|上一預覽影格|Предыдущий кадр|前のフレーム
+sp.next|Next preview frame|下一预览帧|下一預覽影格|Следующий кадр|次のフレーム
+sp.play|Play preview|播放预览|播放預覽|Воспроизвести|プレビューを再生
+sp.pause|Pause preview|暂停预览|暫停預覽|Приостановить|一時停止
+sp.scrub|Seek within the rendered preview|在已生成的预览中定位|在已產生的預覽中定位|Перейти к кадру готового фрагмента|生成済みの区間内を移動
+sp.start|Segment start|区段起点|區段起點|Начало фрагмента|区間の開始
+sp.quick|Quick preview|快速预览|快速預覽|Быстрое превью|高速プレビュー
+sp.quality|High-quality preview|高质量预览|高品質預覽|Высокое качество|高画質プレビュー
+sp.light|Luminance|亮度曲线|亮度曲線|Яркость|輝度
+sp.graphTip|Whole video, from left to right. Brightness runs from 0 to 255. The shaded area is the rendered segment.|横轴为整段视频，纵轴亮度为 0 至 255。阴影标出已生成的预览区段。|橫軸為整部影片，縱軸亮度為 0 至 255。陰影標示已產生的預覽區段。|По горизонтали показано всё видео, по вертикали — яркость от 0 до 255. Заливка отмечает готовый фрагмент.|横軸は動画全体、縦軸は 0～255 の輝度です。色のついた範囲が生成済みの区間です。
+sp.building|Rendering preview…|正在生成预览…|正在產生預覽…|Подготовка превью…|プレビューを生成中…
+sp.stale|Settings changed · refresh preview|设置已更改 · 请重新生成预览|設定已變更 · 請重新產生預覽|Настройки изменены · обновите превью|設定が変わりました。再生成してください
+sp.error|Couldn’t read this frame. Generate the preview again.|无法读取此帧，请重新生成预览。|無法讀取此影格，請重新產生預覽。|Не удалось прочитать кадр. Создайте превью ещё раз.|画像を読み込めません。プレビューを再生成してください。
+sp.empty|Choose a segment and generate a preview.|选择区段后生成预览。|選擇區段後產生預覽。|Выберите фрагмент и создайте превью.|区間を選択してプレビューを生成してください。
+sp.duration|Full video duration  {0}|完整视频时长  {0}|影片總長  {0}|Длительность всего видео  {0}|動画の総時間  {0}

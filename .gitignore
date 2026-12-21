@@ -20,6 +20,9 @@ qa/*.cs
 !qa/DispatcherTests.cs
 !qa/IndexTests.cs
 !qa/AdaptiveTests.cs
+!qa/WatermarkTests.cs
+!qa/EffectsTests.cs
+!qa/StudioTests.cs
 *.pfx
 *.p12
 *.key

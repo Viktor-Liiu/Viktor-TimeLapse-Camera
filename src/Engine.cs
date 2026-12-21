@@ -149,7 +149,7 @@ public sealed class Worker(CameraConfig camera) {
                             if(take || probe || preview)
                             {
                                 phase="receiving";
-                                if(take)Status(phase);
+                                if(take){ExportPage.CaptureDue();Status(phase);}
                                 bool small=probe && !take && !Live;
                                 var raw=small ? await session.AnalysisFrameAsync(token) : await session.FrameAsync(token);
                                 token.ThrowIfCancellationRequested();
